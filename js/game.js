@@ -651,6 +651,7 @@ $('hurk').onclick = async () => {
   urkundeFertig('hmsg', await Urkunde.laden({ name, dave, titel: 'Zeugnis über alle Level', punkte: alleP(), unter: `${n} von ${LEVELS.length} Leveln geschafft, ${sterne()} von ${LEVELS.length * 5} Sternen, ${Object.keys(save.partners).length} von ${Object.keys(PARTNER).length} Partnern`, kopf: ['Sterne', 'Punkte', 'Bestzeit', 'Note'],
     zeilen: LEVELS.map(l => { const b = save.best[l.id], m = medalCount(b); return b ? { n: l.name, sterne: m, werte: [zahl(punkte(l.id)), zeitDe(b.t), Urkunde.NOTEN[m]] } : { n: l.name, fehlt: 1 }; }), fuss: FUSS }));
 };
+$('build').textContent = `Build ${BUILD.nr} · ${BUILD.zeit.replace(' ', ', ')} Uhr · ${window.claude?.use ? 'Claude-Fassung' : 'Web-Fassung'}`;
 $('wissen').onclick = $('wissen2').onclick = $('wissen3').onclick = () => setMode('wissen'); $('wback').onclick = () => setMode('title');
 
 // ---------- Schleife ----------
