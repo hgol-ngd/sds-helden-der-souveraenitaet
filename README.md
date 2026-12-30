@@ -23,7 +23,7 @@ Mit Dave oder Maria geht es durch 18 Level: Cookies zerbröseln, Klientendaten b
 
 ## Daten
 
-Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. Das Spiel lädt nichts von fremden Servern nach, auch die Schriften liegen in diesem Repository. Ausgeliefert wird die Seite von GitHub Pages.
+Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. Das Spiel lädt nichts von fremden Servern nach, auch die Schriften liegen in diesem Repository. Ausgeliefert wird die Seite von GitHub Pages. Der ausführliche Datenschutzhinweis steht im Spiel auf der Startseite.
 
 ## Lokal starten
 
@@ -31,4 +31,6 @@ Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. D
 
 ## Rechte
 
-Namen und Logos von FINSOZ und den Partnern der SDS-Konferenz gehören den jeweiligen Organisationen und dürfen nicht ohne deren Zustimmung weiterverwendet werden. Die Schriften Lilita One und Nunito stehen unter der SIL Open Font License, die Lizenztexte liegen in `fonts/`.
+Namen und Logos von FINSOZ und den Partnern der SDS-Konferenz gehören den jeweiligen Organisationen und dürfen nicht ohne deren Zustimmung weiterverwendet werden. Für den Spielcode, die Figuren und die Texte ist keine Lizenz zur Weiterverwendung erteilt. Spielen und Verlinken ist ausdrücklich erwünscht. Die gemalten Hintergründe, die Tiere und der Wohnwagen wurden mit KI erstellt (ChatGPT und Gemini).
+
+Die Schriften Lilita One und Nunito stehen unter der SIL Open Font License, die Lizenztexte liegen in `fonts/`.

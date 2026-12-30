@@ -67,13 +67,13 @@ const PEOPLE = {
   demir: { want: 'akte', name: 'Frau Demir', ask: 'Die Akte einer Klientin fehlt. Sie gehört in sichere Hände!', thanks: 'Frau Demir: „Sozialdaten sind besonders schützenswert.“' }
 };
 const MAILS = [
-  [1, 'chef@verband-intern.biz', 'Dringend! Kauf Gutscheinkarten', 'Der Chef bittet nie per Mail um Gutscheinkarten.'],
-  [1, 'paket@zoll-gebuehr.top', '1,99 € zahlen, sonst Rückversand', 'Kleine Gebühr, großer Druck: typisch Phishing.'],
-  [1, 'it-hilfe@passwort-neu.xyz', 'Passwort hier bestätigen', 'Die IT fragt nie nach deinem Passwort.'],
-  [1, 'pflegekasse@bonus-jetzt.win', 'Bonus für Heime! Klick jetzt', 'Geschenke per Link gibt es nicht. Ruf im Zweifel selbst an.'],
-  [1, 'buero@rechnung-24.info', 'Mahnung: Rechnung.exe', 'Eine Rechnung ist nie ein Programm (.exe).'],
+  [1, 'chef@verband-intern.example', 'Dringend! Kauf Gutscheinkarten', 'Der Chef bittet nie per Mail um Gutscheinkarten.'],
+  [1, 'paket@zoll-gebuehr.example', '1,99 € zahlen, sonst Rückversand', 'Kleine Gebühr, großer Druck: typisch Phishing.'],
+  [1, 'it-hilfe@passwort-neu.example', 'Passwort hier bestätigen', 'Die IT fragt nie nach deinem Passwort.'],
+  [1, 'pflegekasse@bonus-jetzt.example', 'Bonus für Heime! Klick jetzt', 'Geschenke per Link gibt es nicht. Ruf im Zweifel selbst an.'],
+  [1, 'buero@rechnung-24.example', 'Mahnung: Rechnung.exe', 'Eine Rechnung ist nie ein Programm (.exe).'],
   [1, 'kollege@freemail.example', 'Neue IBAN fürs Gehalt, eilt!', 'Neue Bankdaten immer per Telefon prüfen.'],
-  [1, 'support@konto-sperre.cc', 'Konto wird in 1 Std. gesperrt', 'Künstlicher Zeitdruck ist ein Warnsignal.'],
+  [1, 'support@konto-sperre.example', 'Konto wird in 1 Std. gesperrt', 'Künstlicher Zeitdruck ist ein Warnsignal.'],
   [0, 'Teamleitung (Intranet)', 'Dienstplan KW 12 ist online'],
   [0, 'Oma Erna', 'Danke für deine Hilfe mit dem Tablet'],
   [0, 'Frau Demir', 'Teamsitzung am Dienstag, 10 Uhr'],
