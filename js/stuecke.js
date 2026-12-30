@@ -1,4 +1,4 @@
-// Die 26 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
+// Die 27 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
 // teile: ch Akkorde je Takt, m Melodie, n zweite Stimme (Notenschrift siehe js/musik.js). satz: l Melodie-Klang (~ zweite Stimme darunter, + Oktave höher, _ tiefer, & zusammen),
 // n Klang der zweiten Stimme, b Bass, c Begleitung [Klang, Muster, Stärke], d Schlagwerk, f Wirbel am Teilende, cr Becken am Teilanfang. form: Teil.Satz, Teil.Satz ...
 // takt: Sechzehntel je Takt (16 = 4/4, 12 = 3/4 oder 6/8, 14 = 7/8, 20 = 5/4). sw, sw16: Swing. dreh: Halbtöne, um die jeder zweite Durchlauf versetzt ist.
@@ -336,6 +336,21 @@ Snd.songs = {
       dur: { l: 'klarinette&geige_', b: ['kbass', '1-----5-8-----5-'], c: [['nylon', 'x..x..x.x..x..x.', .45], ['streicher', 'x---------------', .22]], d: 'r:x..x..x...x...x. m:x.x.x.x.x.x.x.x.' },
       alle: { l: 'geige&akkordeon', b: ['kbass', '1.1.5.5.1.1.5.a.'], c: [['klavier', 'X...X...X...X.x.', .42], ['streichkurz', '..x...x...x...xx', .2]], d: 'k:x...x...x...x... s:......x.......xx x:..xx..xx..xx..xx', f: 'snare', cr: 1 } },
     form: 'A.ein A.bando B.geige C.dur A.geige B.bando C.bando A.alle B.alle' },
+
+  // Klezmer beim Budget-Puzzle: Klarinette, Akkordeon und Tuba
+  budget: { bpm: 126, k: -2, dreh: 2, laut: 0.8,
+    teile: {
+      I: { ch: 'D|D|Gm|D' },
+      A: { ch: 'D|D|Gm|D|Cm|Cm|D|D', m: 'd3 _e ^f2 d2|a3 g ^f4|g2 b2 a2 g2|^f6 z2|g2 _ed c2 e2|g3 a g2 _e2|d2 _e^f a2 g2|^f4 d4' },
+      B: { ch: 'Gm|Gm|D|D|Cm|Gm|D7|Gm', m: 'b2 bc\' b2 g2|d4 g4|a2 ab a2 ^f2|d6 z2|c2 _eg e2 c2|B2 dg d2 B2|A2 c_e d2 c2|B2 A2 G4', n: 'd4 d4|B4 d4|^f4 ^f4|A6 z2|G4 G4|G4 G4|^F4 ^F4|G4 G4' },
+      C: { ch: 'Bb|F|Gm|D|Bb|F|Cm|D7', m: 'f6 d2|c4 A2 c2|d6 B2|A6 z2|f4 b4|a4 f2 c2|_e3 d c2 g2|^f8' } },
+    satz: {
+      ein: { b: ['tuba', '1.......5.......'], c: [['akkordeon', '....x.......x...', .3]], d: 'k:x.......x....... b:....x.......x...' },
+      klar: { l: 'klarinette', b: ['tuba', '1.......5.......|1.......5...3...'], c: [['akkordeon', '....x.x.....x.x.', .28]], d: 'k:x.......x....... b:....x..x....x..x', f: 'besen' },
+      geige: { l: 'geige', n: 'pizz', b: ['kbass', '1...5...1...5.a.'], c: [['akkordeon', '..x...x...x...x.', .26], ['pizz', '..x...x...x...x.', .3]], d: 'k:x.......x....... x:..x...x...x...xx', f: 'snare' },
+      sanft: { l: 'akkordeon', b: ['cello_', '1-------5-------'], c: [['harfe', '0.2.3.2.4.2.3.2.', .35]], d: 'r:....x.......x... m:x.x.x.x.x.x.x.x.' },
+      tanz: { l: 'klarinette&geige', b: ['tuba', '1...5...1...5.a.'], c: [['akkordeon', '..x...x...x...x.', .3], ['honky', '..x...x...x..xx.', .25]], d: 'k:x...x...x...x... s:..x..xx...x..xx. y:x...x...x...x...', f: 'snare', cr: 1 } },
+    form: 'I.ein A.klar A.geige B.klar C.sanft B.tanz A.tanz C.geige A.sanft B.geige' },
 
   // Funk für den Tresorknacker
   tresor: { bpm: 104, k: -2, sw16: .12, dreh: -2, laut: 1.03,
