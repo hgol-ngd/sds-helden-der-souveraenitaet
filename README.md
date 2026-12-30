@@ -1,0 +1,34 @@
+# SDS: Helden der Souveränität
+
+Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwirtschaft.
+
+**[Jetzt spielen](https://hgol-ngd.github.io/sds-helden-der-souveraenitaet/)**, ohne Anmeldung und ohne Installation.
+
+![Startseite mit Dave und Maria](thumb.png)
+
+## Das Spiel
+
+Mit Dave oder Maria geht es durch 18 Level: Cookies zerbröseln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
+
+## Steuerung
+
+| Aktion | Tastatur | Handy |
+| --- | --- | --- |
+| Laufen | Pfeiltasten oder A und D | Joystick links |
+| Springen, in der Luft gleiten | Leertaste | Sprung oder Joystick nach oben |
+| Schlagen | X oder J | Schlag |
+| Ducken, in der Luft stampfen | Pfeil runter | Joystick nach unten |
+| Pause | Esc oder P | Pause |
+| Ton an oder aus | M | Knopf im Menü |
+
+## Daten
+
+Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. Das Spiel lädt nichts von fremden Servern nach, auch die Schriften liegen in diesem Repository. Ausgeliefert wird die Seite von GitHub Pages.
+
+## Lokal starten
+
+`index.html` im Browser öffnen. Es gibt keinen Build-Schritt.
+
+## Rechte
+
+Namen und Logos von FINSOZ und den Partnern der SDS-Konferenz gehören den jeweiligen Organisationen und dürfen nicht ohne deren Zustimmung weiterverwendet werden. Die Schriften Lilita One und Nunito stehen unter der SIL Open Font License, die Lizenztexte liegen in `fonts/`.
