@@ -8,7 +8,7 @@ Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwir
 
 ## Das Spiel
 
-Mit Dave oder Maria geht es durch 18 Level: Cookies zerbröseln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
+Mit Dave oder Maria geht es durch 23 Level: Cookies zerbröseln, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
 
 ## Steuerung
 
@@ -31,6 +31,8 @@ Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. D
 
 ## Rechte
 
-Namen und Logos von FINSOZ und den Partnern der SDS-Konferenz gehören den jeweiligen Organisationen und dürfen nicht ohne deren Zustimmung weiterverwendet werden. Für den Spielcode, die Figuren und die Texte ist keine Lizenz zur Weiterverwendung erteilt. Spielen und Verlinken ist ausdrücklich erwünscht. Die gemalten Hintergründe, die Tiere und der Wohnwagen wurden mit KI erstellt (ChatGPT und Gemini).
+Namen und Logos von FINSOZ und den Partnern der SDS-Konferenz gehören den jeweiligen Organisationen und dürfen nicht ohne deren Zustimmung weiterverwendet werden. Für den Spielcode, die Figuren und die Texte ist keine Lizenz zur Weiterverwendung erteilt. Spielen und Verlinken ist ausdrücklich erwünscht. Die gemalten Hintergründe, die Tiere, der Wohnwagen und die Figuren im Überredungsgipfel wurden mit KI erstellt (ChatGPT und Gemini).
+
+Die Musik und die Geräusche wurden eigens für dieses Spiel geschrieben und entstehen live im Browser.
 
 Die Schriften Lilita One und Nunito stehen unter der SIL Open Font License, die Lizenztexte liegen in `fonts/`.

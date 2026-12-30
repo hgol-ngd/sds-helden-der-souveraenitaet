@@ -1,5 +1,6 @@
 // Spielkern: Eingabe, Physik, Gegner, Boss, Kamera, Menüs
 {
+ordneWelten();
 const $ = id => document.getElementById(id), cv = $('game'), c = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RUN = 390, GRAV = 2250, JUMP = -835, HW = 17, DT = 1 / 120;
@@ -44,7 +45,7 @@ function padSync() {
 }
 function joyMove(x, y) {
   let dx = x - joy.x, dy = y - joy.y; const n = Math.hypot(dx, dy); if (n > JR) { const q = 1 - JR / n; joy.x += dx * q; joy.y += dy * q; dx *= 1 - q; dy *= 1 - q; } joy.dx = dx; joy.dy = dy; // Mitte wandert mit, dadurch wirkt jede Umkehr sofort
-  const ax = Math.abs(dx), frei = !!(w && (w.L.walk || w.L.swim || w.L.fly)), an = (alt, v, q) => v > (alt ? 11 : 20) && v > ax * (alt ? q * .7 : q), h = ax > (joy.l || joy.r ? 9 : 14) && ax > Math.abs(dy) * .36; joy.r = h && dx > 0 ? 1 : 0; joy.l = h && dx < 0 ? 1 : 0;
+  const ax = Math.abs(dx), frei = !!(w && (w.L.walk || w.L.swim || w.L.fly || w.L.mod?.frei)), an = (alt, v, q) => v > (alt ? 11 : 20) && v > ax * (alt ? q * .7 : q), h = ax > (joy.l || joy.r ? 9 : 14) && ax > Math.abs(dy) * .36; joy.r = h && dx > 0 ? 1 : 0; joy.l = h && dx < 0 ? 1 : 0;
   // hoch = springen. Kurz zurückzucken und wieder hoch zählt als neuer Sprung, ganz ohne Loslassen
   let up = an(joy.j || joy.flick, -dy, frei ? .42 : .55); if (!up) { joy.flick = 0; joy.ext = dy; } else if (!frei) { if (joy.flick) { joy.ext = Math.max(joy.ext, dy); if (joy.ext - dy > 9) { joy.flick = 0; joy.ext = dy; } else up = false; } else { joy.ext = Math.min(joy.ext, dy); if (dy - joy.ext > 17) { joy.flick = 1; joy.ext = dy; up = false; } } }
   if (up && !joy.j) pressJ = 1; joy.j = up ? 1 : 0; const dn = an(joy.d, dy, frei ? .42 : .8); if (dn && !joy.d) pressD = 1; joy.d = dn ? 1 : 0;
@@ -56,7 +57,7 @@ $('pad').addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { if (e.pointerId === joy.id) { joyMove(e.clientX, e.clientY); padSync(); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const j = e.pointerId === joy.id; if (j) joyAus(); if (fingers.delete(e.pointerId) || j) padSync(); });
 let padText = ''; function padInfo() { // rechte Knöpfe beschriften, der Sprungknopf nennt in der Luft die Sonderaktion
-  if (!touchDev || !w || !P) return; const L = w.L, a = L.fly ? 'Schuss' : boss?.s === 'caught' ? 'Drücken' : 'Schlag', luft = !L.fly && !L.swim && !L.walk && !P.ground && !P.dead && !P.won && !P.pound && P.coy <= 0, b = L.walk ? '' : L.fly || L.swim ? 'Hoch' : !luft ? 'Sprung' : L.skate ? 'Trick' : P.wallT > 0 ? 'Absprung' : 'Schirm', t = a + '|' + b; if (t === padText) return; padText = t; $('bh').textContent = a; $('bj').classList.toggle('da', !!b); if (b) $('bj').textContent = b;
+  if (!touchDev || !w || !P) return; const L = w.L, a = L.fly ? 'Schuss' : boss?.s === 'caught' ? 'Drücken' : 'Schlag', luft = !L.fly && !L.swim && !L.walk && !P.ground && !P.dead && !P.won && !P.pound && P.coy <= 0, b = L.walk ? '' : L.fly || L.swim ? 'Hoch' : !luft ? 'Sprung' : L.skate ? 'Trick' : P.wallT > 0 ? 'Absprung' : 'Schirm', eig = L.mod?.label?.(G_), [A_, B_] = eig || [a, b], t = A_ + '|' + B_; if (t === padText) return; padText = t; $('bh').textContent = A_; $('bj').classList.toggle('da', !!B_); if (B_) $('bj').textContent = B_;
 }
 $('pad').addEventListener('contextmenu', e => e.preventDefault());
 function readInput() {
@@ -71,16 +72,28 @@ function burst(x, y, n, cols, sp = 300, g = 700, r = 6) { if (parts.length > 260
 const dust = (x, y, n = 6) => burst(x, y, n, ['rgba(255,245,225,.85)', 'rgba(255,225,190,.7)'], 110, -60, 9);
 function word(x, y, s, col = '#ffcb2e') { words.push({ x, y, s, col, t: 0, a: (Math.random() - .5) * .3 }); }
 const quake = n => { if (!calm) shake = Math.max(shake, n); };
-let toastT; function toast(s, ms = 4200) { const e = $('toast'); e.textContent = T_(s); e.classList.toggle('unten', !!(w?.fragen.length || w?.dateien.length || w?.L.walk) && VW > VH); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+let toastT; function toast(s, ms = 4200) { const e = $('toast'); e.textContent = T_(s); e.classList.toggle('unten', !!(w?.fragen.length || w?.dateien.length || w?.L.walk || w?.L.mod?.unten) && VW > VH); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+
+// ---------- Eigene Welten (js/welt_*.js), Beschreibung in js/welten.js ----------
+let M = {};
+const G_ = {
+  get c() { return c; }, get w() { return w; }, get st() { return st; }, get P() { return P; }, get cam() { return cam; }, get inp() { return inp; }, get VW() { return VW; }, get VH() { return VH; }, get t() { return time; }, get S() { return S; }, get dave() { return dave; }, get touch() { return touchDev; }, get coins() { return coinSprites; }, get calm() { return calm; },
+  press: { jump: 0, hit: 0, down: 0 }, clamp, appr, burst, dust, word, quake, toast, plus, breakBox, openCage, killFoe,
+  hurt(x, was) { if (P.inv > 0 || P.dead || P.won) return false; hurt(x ?? P.x + 1); if (was) toast(was, 3200); return true; }, die: () => die(), win() { if (!P.won && !P.dead) win(); }, fx: n => Snd.fx(n), tone: (...a) => Snd.tone(...a), hudQ: () => hudQ(), hud: () => hud(), stop(n) { stop = n; },
+  sichern(x, y) { cp = { x, y, i: cp.i }; }, bubble(b) { bubble = b ? { ...b, txt: T_(b.txt) } : null; }, name: s => T_(s),
+  figur(x, y, s, o = {}) { daveAt(x, y, s, { st: 'idle', t: time, ph: P.ph, k: clamp(P.k || 0, 0, 1), dir: 1, sx: P.sx, sy: P.sy, sway: 0, ...o }); },
+  blink: () => P.inv > 0 && P.inv < 50 && !P.won && P.t > .1 && Math.sin(time * 38) > .35 && !P.dead
+};
+function stepMod(dt) { Object.assign(G_.press, { jump: pressJ, hit: pressH, down: pressD }); pressJ = pressH = pressD = 0; w.L.mod.step(G_, dt); if (mode === 'play' && !P.dead) touch(); }
 
 // ---------- Level ----------
 function start(i, from) {
   for (const k in scenes) if (k !== LEVELS[i].theme && k !== 'camp') { for (const a of [...scenes[k].layers.map(l => l[1]), scenes[k].front, scenes[k].ray]) if (a) a.width = a.height = 0; delete scenes[k]; } // Speicher freigeben
  
   w = loadLevel(i); w.noise = 0; S = scene(w.L.theme); buildGround(w, S.T); parts = []; words = []; boss = null; bubble = null;
-  st = { i, bits: 0, max: w.coins.length, sds: {}, cages: 0, maxC: w.cages.length, deaths: 0, hits: 0, t: 0, keys: 0, bag: [] }; cp = w.L.walk ? { x: 840, y: 1920 + PLATZ_Y, i: -1 } : w.L.swim ? { x: 140, y: w.L.meer + 90, i: -1 } : { x: w.L.boss === 'llm' ? 420 : 120, i: -1 }; for (const q of w.fragen) q.nein_ = q.nein, q.nein = 0;
+  st = { i, bits: 0, max: w.coins.length, sds: {}, cages: 0, maxC: w.cages.length, deaths: 0, hits: 0, t: 0, keys: 0, bag: [] }; cp = w.L.walk ? { x: 840, y: 1920 + PLATZ_Y, i: -1 } : w.L.swim ? { x: 140, y: w.L.meer + 90, i: -1 } : w.L.mod?.start ? { ...w.L.mod.start, i: -1 } : { x: w.L.boss === 'llm' ? 420 : 120, i: -1 }; for (const q of w.fragen) q.nein_ = q.nein, q.nein = 0;
   if (from > 0 && w.checks[from - 1]) { cp = { x: w.checks[from - 1].x, y: w.checks[from - 1].y, i: from - 1 }; w.checks.slice(0, from).forEach(k => k.on = 1); }
-  boss = null; spawn(); if (w.L.boss) newBoss(); camSnap();
+  boss = null; w.L.mod?.init?.(G_); spawn(); if (w.L.boss) newBoss(); camSnap();
   Snd.play(w.L.song); setMode('play'); hud(); toast(w.L.name + (/[?!]$/.test(w.L.name) ? ' ' : ': ') + w.L.intro, 5200);
 }
 function spawn() {
@@ -91,9 +104,10 @@ function spawn() {
   for (const r of w.rooms) if (r.s === 1) { r.s = 0; r.k = 0; for (const g of r.gates) { g.gone = true; g.open = 0; } } w.mails = [];
   chase = w.L.chase ? { x: cp.i < 0 ? P.x - 900 : P.x - 620, on: cp.i >= 0, wait: 1 } : null;
   for (const p of w.plats) { p.t = 0; p.x = p.x0; p.y = p.y0; } for (const e of w.foes) if (e.gone && !w.L.fly && Math.abs(e.x0 - P.x) > 700 && e.k !== 'jet' && e.k !== 'kopie') { e.gone = false; e.dead = 0; e.x = e.x0; e.y = e.yy; }
+  w.L.mod?.spawn?.(G_, cp.i);
 }
-const camX = x => w.w < VW ? (w.w - VW) / 2 : clamp(x, 0, w.w - VW), camY = y => { const u = w.L.walk && touchDev ? (W < H ? 300 : 180) : 0; return clamp(y, w.L.walk ? PLATZ_Y - (u && (W < H ? 230 : 130)) : -9000, 800 - VH + u); };
-function camSnap() { cam.x = w.L.fly ? w.scroll : camX(P.x - VW * .4); cam.y = w.L.fly ? 800 - VH : camY(P.y - VH * (w.L.walk || w.L.swim ? .55 : .66)); }
+const camX = x => w.w < VW ? (w.w - VW) / 2 : clamp(x, 0, w.w - VW), camY = y => { const u = w.L.walk && touchDev ? (W < H ? 300 : 180) : 0; return clamp(y, w.L.walk ? PLATZ_Y - (u && (W < H ? 230 : 130)) : w.L.mod?.minY ?? -9000, 800 - VH + u); };
+function camSnap() { if (w.L.mod?.cam) { w.L.mod.cam(G_, 0); return; } cam.x = w.L.fly ? w.scroll : camX(P.x - VW * .4); cam.y = w.L.fly ? 800 - VH : camY(P.y - VH * (w.L.walk || w.L.swim ? .55 : .66)); }
 function die(goo) {
   if (P.dead || P.won) return; P.dead = .001; P.hp = 0; st.deaths++; w.mails = []; P.vy = -700; P.vx = 0; Snd.fx('hurt'); quake(12); word(P.x, P.y - 110, goo ? 'PLATSCH!' : 'AUTSCH!', '#ff4d94'); burst(P.x, P.y - 40, 22, [dave.jacket, dave.jacket2, '#fff'], 420); hud();
 }
@@ -108,7 +122,7 @@ function stepPlayer(dt) {
   P.t += dt; P.inv -= dt; P.buf -= dt; P.coy -= dt; P.lock -= dt; P.wallT -= dt; P.hitT += dt; if (P.hurtT) P.hurtT = Math.max(0, P.hurtT - dt); P.sx += (1 - P.sx) * dt * 11; P.sy += (1 - P.sy) * dt * 11; P.sway += (clamp(P.vx / 70, -5, 5) - P.sway) * dt * 8;
   if (P.dead) { P.dead += dt; P.vy += 1700 * dt; P.y += P.vy * dt; P.st = 'hurt'; if (P.dead > 1) { spawn(); hud(); camSnap(); } return; }
   if (P.won) { P.won += dt; P.st = 'dance'; P.vx = 0; if (P.won > 2.2 && mode === 'play') finish(); }
-  if (w.L.fly) return stepFly(dt); if (w.L.swim) return stepSwim(dt); if (w.L.walk) return stepWalk(dt);
+  if (w.L.mod?.step) return stepMod(dt); if (w.L.fly) return stepFly(dt); if (w.L.swim) return stepSwim(dt); if (w.L.walk) return stepWalk(dt);
   const sk = w.L.skate, ax = P.won ? 0 : sk ? 1 : inp.x, duck = P.ground && inp.down && !P.won && P.hitT > .2; P.h = duck || (P.h < 70 && w.bars.some(b => P.x + 14 > b.x && P.x - 14 < b.x + b.w && P.y > b.y)) ? 44 : 78; if (P.trick > 0) P.trick -= dt;
   if (pressJ) { P.buf = .13; pressJ = 0; if (sk && !P.ground && P.coy <= 0) { if (!(P.trick > 0)) { P.trick = .42; st.tricks = (st.tricks || 0) + 1; Snd.fx('letter'); word(P.x, P.y - 100, ['KICKFLIP!', 'HEELFLIP!', 'SHOVE-IT!', '360!'][st.tricks % 4], '#8be04e'); burst(P.x, P.y, 8, ['#ffcb2e', '#fff'], 200); hudQ(); } } else if (!P.ground && P.coy <= 0 && P.wallT <= 0 && !P.pound) { P.glide = true; Snd.fx('glide'); } }
   if (P.lock <= 0) P.vx = appr(P.vx, (sk ? 470 + (P.ramp ? 0 : inp.x * 90) : ax * RUN * (P.h < 70 ? .35 : 1)) * (P.pound ? .3 : 1)*(P.won ? 0 : 1), (P.ground ? (ax ? 2700 : 3300) : 2100) * dt);
@@ -165,7 +179,7 @@ function stepPlayer(dt) {
   if (w.goal < w.w && !P.won && (w.L.tall ? Math.abs(P.x - w.goal) < 45 : P.x > w.goal - 30) && P.ground && Math.abs(P.y - w.goalY) < 60) win();
 }
 function touch() { // alles, was man im Vorbeigehen einsammelt
-  for (const k of w.checks) if (!k.on && (w.L.tall ? P.ground && Math.abs(P.y - k.y) < 12 : Math.abs(P.x - k.x) < 50 && (w.L.fly || w.L.swim || Math.abs(P.y - k.y) < 160))) { k.on = 1; const i = w.checks.indexOf(k); if (i > cp.i) cp = { x: k.x, y: k.y, i }; P.hp = P.max; Snd.fx('check'); word(k.x, k.y - 130, 'GESICHERT!', '#8be04e'); burst(k.x, k.y - 100, 14, ['#12a59c', '#ffcb2e', '#fff'], 260); hud(); }
+  for (const k of w.checks) if (!k.on && (w.L.mod?.check ? w.L.mod.check(G_, k) : w.L.tall ? P.ground && Math.abs(P.y - k.y) < 12 : Math.abs(P.x - k.x) < 50 && (w.L.fly || w.L.swim || Math.abs(P.y - k.y) < 160))) { k.on = 1; const i = w.checks.indexOf(k); if (i > cp.i) cp = { x: k.x, y: k.y, i }; P.hp = P.max; Snd.fx('check'); word(k.x, k.y - 130, 'GESICHERT!', '#8be04e'); burst(k.x, k.y - 100, 14, ['#12a59c', '#ffcb2e', '#fff'], 260); hud(); }
   if (w.L.quest && w.people.length) for (const k of w.checks) if (k.on && P.ground && Math.abs(P.x - k.x) < 50 && Math.abs(P.y - k.y) < 160) cp = { x: k.x, y: k.y, i: w.checks.indexOf(k) };
   for (const l of w.letters) if (!l.got && Math.abs(P.x - l.x) < 46 && Math.abs(P.y - 40 - l.y) < 62) { l.got = 1; st.sds[w.letters.indexOf(l)] = l.ch; Snd.fx('letter'); word(l.x, l.y - 30, l.ch + '!'); burst(l.x, l.y, 20, ['#ff4d94', '#ffcb2e', '#fff'], 340); hud(); }
   bubble = w.signs.find(s => Math.abs(P.x - s.x) < 170 && Math.abs(P.y - s.y) < 260) || null; if (bubble) bubble.txt = T_(SIGNS[bubble.id][touchOn() ? 1 : 0]);
@@ -240,7 +254,7 @@ function stepWorld(dt) {
     if (e.k === 'jet') { if (e.x - P.x < (w.L.fly ? VW : 900)) { e.x -= 150 * dt; e.y = e.yy + Math.sin(e.at * 3) * 22; if (e.x < P.x - 900) e.gone = true; } } const nx = e.x + e.dir * sp * dt; if (e.k === 'qualle') e.dir = Math.sign(P.x - e.x) || 1; else if (Math.abs(nx - e.x0) > e.r || (e.k !== 'drone' && e.k !== 'jet' && (w.top(nx + e.dir * 26) === null || w.spikes.some(s => nx + 30 > s.x && nx - 30 < s.x + s.w)))) e.dir = nx > e.x0 ? -1 : 1; else e.x = nx;
     if (e.k === 'jet') { /* fliegt */ } else if (e.k === 'qualle') e.y = e.yy + Math.sin(e.at * 1.3) * e.r; else if (e.k === 'drone') e.y = e.yy + Math.sin(e.at * 2.6) * 26; else { const g = e.boss ? 560 : w.top(e.x) ?? e.yy; e.air = e.k === 'spam' ? Math.abs(Math.sin(e.at * 3.6)) : 0; e.y = g - e.air * 74; }
     if (!P.dead && Math.abs(P.x - e.x) < 40 && P.y > e.y - 56 && P.y - P.h < e.y) {
-      if (!w.L.fly && !w.L.swim && e.k !== 'lock' && P.vy > 40 && P.y < e.y - 14) { P.vy = inp.jump ? -800 : -560; P.jumping = !!inp.jump; P.pound = 0; P.combo++; killFoe(e, P.dir, P.combo > 1 ? P.combo + 'x!' : 'PLOPP!'); hudQ(); } else if (e.k !== 'kopie') hurt(e.x);
+      if (!w.L.fly && !w.L.swim && !w.L.mod?.step && e.k !== 'lock' && P.vy > 40 && P.y < e.y - 14) { P.vy = inp.jump ? -800 : -560; P.jumping = !!inp.jump; P.pound = 0; P.combo++; killFoe(e, P.dir, P.combo > 1 ? P.combo + 'x!' : 'PLOPP!'); hudQ(); } else if (e.k !== 'kopie') hurt(e.x);
     }
   }
   for (const g of w.cages) if (g.open !== undefined) g.open += dt;
@@ -248,10 +262,10 @@ function stepWorld(dt) {
     if (!chase.on && P.x > 420) { chase.on = true; quake(14); Snd.fx('boom'); toast('LAUF!', 1600); }
     if (chase.on && !P.dead && !P.won) { chase.wait -= dt; const gap = P.x - chase.x; if (chase.wait <= 0) chase.x += (gap > 640 ? 590 : gap > 470 ? 440 : gap > 390 ? 380 : gap > 230 ? 310 : 265) * dt; if (gap < 95) die(); }
   }
-  if (boss) stepBoss(dt);
+  if (boss) stepBoss(dt); Snd.druck = boss && !boss.dead && boss.max > 1 ? 1 - boss.hp / boss.max : 0;
   for (let i = parts.length; i--;) { const p = parts[i]; p.t += dt; if (p.t > p.l) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
   for (let i = words.length; i--;) if ((words[i].t += dt) > .9) words.splice(i, 1);
-  shake = Math.max(0, shake - 34 * dt);
+  shake = Math.max(0, shake - 34 * dt); w.L.mod?.after?.(G_, dt); if (w.L.mod?.cam) { w.L.mod.cam(G_, dt); return; }
   const look = P.vx * .28, tx = camX(P.x - VW * (chase ? .52 : w.L.skate ? .26 : .42) + (w.L.skate ? 0 : look)), ty = camY(P.y - VH * (w.L.walk || w.L.swim ? .55 : .64)); if (w.L.fly) { cam.x = w.scroll; cam.y = 800 - VH; return; } cam.x += (tx - cam.x) * Math.min(1, dt * 5); cam.y += (ty - cam.y) * Math.min(1, dt * (P.vy > 600 ? 9 : 4.5));
 }
 
@@ -501,13 +515,13 @@ function drawBubble(s) {
   const bw = Math.max(...lines.map(l => c.measureText(l).width)) + 34, bh = lines.length * 25 + 22, x = clamp(s.x, s.x + (cam.x + 12 - s.x) / z + bw / 2, s.x + (cam.x + VW - 12 - s.x) / z - bw / 2), y = s.y - 122 - bh; c.beginPath(); c.roundRect(x - bw / 2, y, bw, bh, 16); c.moveTo(s.x - 12, y + bh - 1); c.lineTo(s.x, y + bh + 20); c.lineTo(s.x + 12, y + bh - 1); inkPath(c, '#fff', 3.4); c.fillStyle = '#fff'; c.fillRect(s.x - 10, y + bh - 5, 20, 6); c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l.trim(), x, y + 24 + i * 25)); c.textBaseline = 'alphabetic'; c.restore();
 }
 function drawPlay() {
-  const T = S.T, t = time; c.setTransform(sc, 0, 0, sc, 0, 0); drawBack(c, S, cam, VW, VH, t); if (boss?.k === 'krake') { c.save(); c.translate(-cam.x, -cam.y); drawBoss(); c.restore(); }
+  const T = S.T, t = time; M = w.L.mod || {}; c.setTransform(sc, 0, 0, sc, 0, 0); if (M.sky) { c.save(); M.sky(G_); c.restore(); } else drawBack(c, S, cam, VW, VH, t); if (boss?.k === 'krake') { c.save(); c.translate(-cam.x, -cam.y); drawBoss(); c.restore(); }
   c.save(); const k = shake ? shake * .7 : 0; c.translate(-cam.x + (Math.random() - .5) * k, -cam.y + (Math.random() - .5) * k);
   const vis = (x, m = 120) => x > cam.x - m && x < cam.x + VW + m;
   for (const f of w.fans) if (vis(f.x, 400)) { c.fillStyle = G2(c, f.y - f.top, f.y, 'rgba(255,255,255,0)', 'rgba(255,255,255,.4)'); c.fillRect(f.x, f.y - f.top, f.w, f.top); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 4; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const y = f.y - ((t * 330 + i * 71) % f.top), x = f.x + 14 + (i * 47) % (f.w - 28); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8, y - 18, x, y - 38); c.stroke(); } }
   if (w.L.walk) drawPlatz(c); if (w.L.heim) drawNeuHeim(vis);
   if (w.goal < w.w && !w.L.heim && vis(w.goal, 300)) drawGoal(c, w.goal, w.goalY, t);
-  drawGround(c, w, S, cam, VW, t);
+  if (!M.noGround) drawGround(c, w, S, cam, VW, t); if (M.back) { c.save(); M.back(G_, vis); c.restore(); }
   for (const b of w.blocks) if (!b.gone && b.x < cam.x + VW + 40 && b.x + b.w > cam.x - 40) b.k !== 'gate' && drawBlock(c, b, T);
   if (boss && boss.k !== 'krake') drawBossFront();
   for (const p of w.plats) if (p.rail) { if (vis(p.x + p.w / 2, 400)) drawRail(c, p); } else if (p.c !== undefined) { if (vis(p.x + p.w / 2, 200)) { const on = p.c === w.phase; c.globalAlpha = on ? 1 : .28; c.beginPath(); c.roundRect(p.x, p.y - 4, p.w, 26, 9); if (on) inkPath(c, p.c ? '#e05a12' : '#0076c0', 3.4); else { c.setLineDash([9, 7]); c.strokeStyle = p.c ? '#ff8a3a' : '#4ab8ff'; c.lineWidth = 5; c.stroke(); c.setLineDash([]); } c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(p.x + 10, p.y, p.w - 20, 4); c.globalAlpha = 1; } } else if (boss?.k === 'llm' && p.x > 1500) { /* Dach des Wohnwagens */ } else if (vis(p.x + p.w / 2, 200)) slab(c, p.x + (p.t > 0 && p.t < .55 ? Math.sin(t * 60) * 3 : 0), p.y, p.w, T, p.per ? Math.sin(t * 2) * .012 : 0);
@@ -520,10 +534,10 @@ function drawPlay() {
   for (const l of w.letters) if (!l.got && vis(l.x)) { c.save(); c.translate(l.x, l.y + Math.sin(t * 3) * 7); c.rotate(Math.sin(t * 2) * .16); c.drawImage(coinSprites[0], -60, -60, 120, 120); c.beginPath(); c.roundRect(-24, -27, 48, 54, 11); inkPath(c, '#ff4d94', 3.4); c.fillStyle = '#fff'; c.font = '42px "Lilita One",Impact,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(l.ch, 0, 2); c.fillText(l.ch, 0, 2); c.textBaseline = 'alphabetic'; c.restore(); }
   for (const e of w.foes) if (!e.gone && vis(e.x)) ({ jet: drawJet, qualle: drawQualle, kopie: drawKopie }[e.k] || drawFoe)(c, e, t);
   if (boss) drawArms();
-  if (!P.dead) { const g = w.top(P.x); if (g !== null && g >= P.y - 4 && !w.L.tall) { c.fillStyle = `rgba(20,5,30,${.32 * clamp(1 - (g - P.y) / 320, 0, 1)})`; c.beginPath(); c.ellipse(P.x, g + 2, 28, 6, 0, 0, 7); c.fill(); } if (w.L.walk) { c.fillStyle = 'rgba(20,40,10,.35)'; c.beginPath(); c.ellipse(P.x, P.y + 1, 28, 8, 0, 0, 7); c.fill(); } }
-  if (!(P.inv > 0 && P.inv < 50 && !P.won && P.t > .1 && Math.sin(t * 38) > .35 && !P.dead)) { if (w.L.skate) drawSkateboard(c, P.x, P.y + (P.trick > 0 ? -8 : 0), P.trick > 0 ? P.trick * 15 : P.ground ? 0 : -.12); if (w.L.fly) drawPlane(c, P.x, P.y, P.lean || 0, t); } if (!(P.inv > 0 && P.inv < 50 && !P.won && P.t > .1 && Math.sin(t * 38) > .35 && !P.dead)) if (w.L.swim) drawTaucher(); else daveAt(P.x - (w.L.fly ? 12 : 0), P.y - (w.L.skate ? 11 + (P.trick > 0 ? 14 : 0) : w.L.fly ? 6 : 0), w.L.fly ? .8 : .92, { st: P.st, t, ph: P.ph, k: clamp(P.k, 0, 1), dir: P.dir, sx: P.sx, sy: P.sy, sway: P.sway * P.dir });
-  drawTasksFront(vis); drawNeuVorn(vis);
-  if (P.hitT < .16 && !P.dead && !w.L.fly && !w.L.swim) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 7 * (1 - P.hitT / .16); c.lineCap = 'round'; c.beginPath(); c.arc(P.x + P.dir * 28, P.y - 44, 52, P.dir > 0 ? -.8 : Math.PI - .8, P.dir > 0 ? .8 : Math.PI + .8); c.stroke(); }
+  if (!P.dead && !M.figur) { const g = w.top(P.x); if (g !== null && g >= P.y - 4 && !w.L.tall) { c.fillStyle = `rgba(20,5,30,${.32 * clamp(1 - (g - P.y) / 320, 0, 1)})`; c.beginPath(); c.ellipse(P.x, g + 2, 28, 6, 0, 0, 7); c.fill(); } if (w.L.walk) { c.fillStyle = 'rgba(20,40,10,.35)'; c.beginPath(); c.ellipse(P.x, P.y + 1, 28, 8, 0, 0, 7); c.fill(); } }
+  if (M.figur) { if (!G_.blink()) { c.save(); M.figur(G_); c.restore(); } } else if (!(P.inv > 0 && P.inv < 50 && !P.won && P.t > .1 && Math.sin(t * 38) > .35 && !P.dead)) { if (w.L.skate) drawSkateboard(c, P.x, P.y + (P.trick > 0 ? -8 : 0), P.trick > 0 ? P.trick * 15 : P.ground ? 0 : -.12); if (w.L.fly) drawPlane(c, P.x, P.y, P.lean || 0, t); } if (!M.figur && !G_.blink()) if (w.L.swim) drawTaucher(); else daveAt(P.x - (w.L.fly ? 12 : 0), P.y - (w.L.skate ? 11 + (P.trick > 0 ? 14 : 0) : w.L.fly ? 6 : 0), w.L.fly ? .8 : .92, { st: P.st, t, ph: P.ph, k: clamp(P.k, 0, 1), dir: P.dir, sx: P.sx, sy: P.sy, sway: P.sway * P.dir });
+  drawTasksFront(vis); drawNeuVorn(vis); if (M.front) { c.save(); M.front(G_, vis); c.restore(); }
+  if (P.hitT < .16 && !P.dead && !w.L.fly && !w.L.swim && !M.figur) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 7 * (1 - P.hitT / .16); c.lineCap = 'round'; c.beginPath(); c.arc(P.x + P.dir * 28, P.y - 44, 52, P.dir > 0 ? -.8 : Math.PI - .8, P.dir > 0 ? .8 : Math.PI + .8); c.stroke(); }
   if (w.L.dark) { // nur Dave leuchtet, gesicherte Fahnen bleiben hell
     const y = P.y - 50, r = 430 + Math.sin(t * 3) * 10, g = c.createRadialGradient(P.x, y, 120, P.x, y, r); g.addColorStop(0, 'rgba(10,5,26,0)'); g.addColorStop(1, 'rgba(10,5,26,.9)'); c.fillStyle = g; c.fillRect(cam.x - 50, cam.y - 50, VW + 100, VH + 100);
     for (const e of w.foes) if (!e.gone && !e.dead && Math.hypot(e.x - P.x, e.y - P.y) > 260 && vis(e.x)) eyes(c, e.x, e.y - 32, 5, e.dir || 1, '#ffe682');
@@ -532,9 +546,9 @@ function drawPlay() {
   for (const q of w.coins) if (!q.got && vis(q.x, 40)) { const y = q.y + Math.sin(t * 4 + q.x * .02) * 5, f = Math.abs(Math.cos(t * 2.4 + q.x * .012)) * .35 + .65; c.drawImage(coinSprites[q.b], q.x - 30 * f, y - 30, 60 * f, 60); }
   if (chase) drawChase();
   for (const p of parts) { c.globalAlpha = 1 - p.t / p.l; c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r * (1 - p.t / p.l * .5), 0, 7); c.fill(); } c.globalAlpha = 1;
-  if (!w.L.walk) drawGoo(c, T, cam, VW, VH, t, w.flood ? Math.min(w.flood.y, 2000) : 735);
+  if (!w.L.walk && !M.noGoo) drawGoo(c, T, cam, VW, VH, t, w.flood ? Math.min(w.flood.y, 2000) : 735);
   for (const q of words) { const z = Math.min(1, q.t * 9) * (1 + Math.max(0, .15 - q.t) * 3); c.save(); c.translate(q.x, q.y - q.t * 60); c.rotate(q.a); c.scale(z, z); c.globalAlpha = clamp((.9 - q.t) * 4, 0, 1); c.font = '34px "Lilita One",Impact,sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = INK; c.strokeText(q.s, 0, 0); c.fillStyle = q.col; c.fillText(q.s, 0, 0); c.restore(); }
-  if (bubble && !P.dead) drawBubble(bubble); c.restore(); if (!w.L.walk && !w.L.swim) drawFront(c, S, cam, VW, VH);
+  if (bubble && !P.dead) drawBubble(bubble); c.restore(); if (!w.L.walk && !w.L.swim && !M.noFront) drawFront(c, S, cam, VW, VH); if (M.hud) { c.save(); M.hud(G_); c.restore(); }
   if (P.dead > .75) { c.fillStyle = `rgba(29,16,38,${(P.dead - .75) * 4})`; c.fillRect(0, 0, VW, VH); }
 }
 function drawTitle() {
@@ -558,7 +572,7 @@ function drawTitle() {
 function hudQ() { const q = w.L.quest || (boss?.k === 'llm' ? llmQuest : null); $('quest').textContent = q && P ? q(w, st, P) : ''; }
 function hudBits() { $('bits').textContent = st.bits; }
 function hud() { document.body.dataset.touch = touchDev ? 1 : 0; if (!st || !w) return; hudBits(); $('hearts').innerHTML = [...Array(P.max).keys()].map(i => `<svg viewBox="0 0 24 22" class="${i < P.hp ? '' : 'off'}"><path d="M12 21C3 14 1 10 1 6.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 11 1.5C23 10 21 14 12 21Z"/></svg>`).join(''); $('hearts').setAttribute('aria-label', P.hp + ' von ' + P.max + ' Leben'); $('sds').innerHTML = w.letters.map((l, i) => `<b class="${st.sds[i] ? 'on' : ''}">${l.ch}</b>`).join(''); $('peng').textContent = st.maxC ? `${st.cages}/${st.maxC} Pinguine` : ''; $('bossbar').hidden = !boss; if (boss) $('bosshp').style.width = boss.hp / boss.max * 100 + '%'; hudQ(); }
-function setMode(m) { mode = m; document.body.dataset.mode = m; if (m !== 'play') { fingers.clear(); joyAus(); padSync(); for (const k in keys) keys[k] = 0; } for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.for !== m; if (m === 'title') { Snd.play('wald'); titleUI(); } if (m === 'map') levelList(); if (m === 'high') { if (!$('hname').value) $('hname').value = dave.name; $('hmsg').textContent = ''; highUI(); } if (m === 'partner') partnerUI(); if (m === 'daten') for (const e of document.querySelectorAll('[data-ort]')) e.hidden = (e.dataset.ort === 'claude') !== !!window.claude?.use; if (m === 'pause' && touchDev) $('hilfe').textContent = 'Links den Daumen auflegen und ziehen: seitlich laufen, hoch springen, runter ducken oder abtauchen. In der Luft nochmal hoch: Fallschirm. In der Luft runter: stampfen. Rechts: schlagen und springen.'; if (m === 'play') { document.activeElement?.blur?.(); pressJ = pressH = pressD = 0; prev.jump = true; } else if (m !== 'dress') document.querySelector(`.screen[data-for=${m}] .main`)?.focus({ preventScroll: true }); }
+function setMode(m) { mode = m; document.body.dataset.mode = m; if (m !== 'play') { fingers.clear(); joyAus(); padSync(); for (const k in keys) keys[k] = 0; } for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.for !== m; const lied = { title: 'titel', daten: 'titel', map: 'karte', high: 'karte', partner: 'karte' }[m]; if (lied && Snd.track !== lied) Snd.play(lied); if (m === 'title') titleUI(); if (m === 'map') levelList(); if (m === 'high') { if (!$('hname').value) $('hname').value = dave.name; $('hmsg').textContent = ''; highUI(); } if (m === 'partner') partnerUI(); if (m === 'daten') for (const e of document.querySelectorAll('[data-ort]')) e.hidden = (e.dataset.ort === 'claude') !== !!window.claude?.use; if (m === 'pause' && touchDev) $('hilfe').textContent = 'Links den Daumen auflegen und ziehen: seitlich laufen, hoch springen, runter ducken oder abtauchen. In der Luft nochmal hoch: Fallschirm. In der Luft runter: stampfen. Rechts: schlagen und springen.'; if (m === 'play') { document.activeElement?.blur?.(); pressJ = pressH = pressD = 0; prev.jump = true; } else if (m !== 'dress') document.querySelector(`.screen[data-for=${m}] .main`)?.focus({ preventScroll: true }); }
 function resume() { setMode('play'); if (!P.won) Snd.track = w.L.song; }
 function mute() { Snd.init(); const on = Snd.toggle(); document.querySelectorAll('.mute').forEach(b => { b.textContent = on ? 'Ton aus' : 'Ton an'; b.setAttribute('aria-pressed', !on); }); }
 const medalCount = b => b ? Object.values(b.ch).filter(Boolean).length : 0, nextLevel = () => { let i = 0; while (i < LEVELS.length - 1 && save.best[LEVELS[i].id] && isOpen(i + 1)) i++; return save.best[LEVELS[i].id] ? 0 : i; };
@@ -576,13 +590,13 @@ function partnerUI() { const n = Object.keys(save.partners).length, g = Object.k
 document.querySelectorAll('.wer').forEach(q => q.onclick = e => { const b = e.target.closest('button'); if (b) waehle(b.dataset.w); });
 function levelList() {
   const n = LEVELS.reduce((s, l) => s + medalCount(save.best[l.id]), 0); $('stars').textContent = `${n} von ${LEVELS.length * 5} Sternen`; $('all').hidden = LEVELS.every((l, i) => isOpen(i));
-  $('levels').innerHTML = LEVELS.map((l, i) => { const o = isOpen(i), k = medalCount(save.best[l.id]), T = THEMES[l.theme]; return `<button data-l="${i}" ${o ? '' : 'disabled'} ><span class="bild" style="background:linear-gradient(${T.sky.join(',')})"><img src="img/level/${l.id}.webp" alt="" width="560" height="315" loading="lazy" decoding="async">${o ? '' : '<svg viewBox="0 0 24 24" class="zu"><path d="M6 10V8a6 6 0 0 1 12 0v2h1.500v11h-15V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>'}</span><span class="cap"><b>${l.name}</b><span>${o ? l.kind : 'Noch gesperrt'}</span><i aria-label="${k} von 5 Sternen">${[0, 1, 2, 3, 4].map(q => `<svg viewBox="0 0 24 24" class="${q < k ? 'on' : ''}"><path d="M12 1.8l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3L12 18.4l-6.5 3.500 1.300-7.300L1.500 9.500l7.300-1z"/></svg>`).join('')}</i></span></button>`; }).join('');
+  $('levels').innerHTML = LEVELS.map((l, i) => { const o = isOpen(i), k = medalCount(save.best[l.id]), T = THEMES[l.theme]; return `<button data-l="${i}" ${o ? '' : 'disabled'} ><span class="bild" style="background:linear-gradient(${T.sky.join(',')})"><img src="img/level/${l.id}.webp" alt="" width="560" height="315" loading="lazy" decoding="async">${o ? '' : '<svg viewBox="0 0 24 24" class="zu"><path d="M6 10V8a6 6 0 0 1 12 0v2h1.500v11h-15V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>'}</span><span class="cap"><b>${l.name.replace('Überredungs', 'Überredungs&shy;')}</b><span>${o ? l.kind : 'Noch gesperrt'}</span><i aria-label="${k} von 5 Sternen">${[0, 1, 2, 3, 4].map(q => `<svg viewBox="0 0 24 24" class="${q < k ? 'on' : ''}"><path d="M12 1.8l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3L12 18.4l-6.5 3.500 1.300-7.300L1.500 9.500l7.300-1z"/></svg>`).join('')}</i></span></button>`; }).join('');
 }
 const mmss = t => (t / 60 | 0) + ':' + String(t % 60 | 0).padStart(2, '0');
 function finish() {
   const i = st.i, id = w.L.id, B = w.L.boss, letters = Object.keys(st.sds).length, last = i === LEVELS.length - 1, zeit = `Unter ${mmss(w.L.par)} (${mmss(st.t)})`; let L;
   if (w.L.stars) L = w.L.stars(st); else if (B) L = [['Krake besiegt', true], ['Zwei AGB zurückgeschlagen', (st.agb || 0) >= 2], ['Ohne Absturz', !st.deaths], ['Höchstens 1 Treffer kassiert', st.hits <= 1]];
-  else L = [[w.L.heim ? 'Alle ins Tierheim gebracht' : 'Eigenen Server erreicht', true], [`80 % der Datenbits (${Math.floor((st.own || 0) / st.max * 100)} %)`, (st.own || 0) >= st.max * .8], [`Buchstaben S, D, S (${letters}/3)`, letters === 3], w.L.star ? [w.L.star[0], w.L.star[1](st)] : [`Alle Pinguine (${st.cages}/${st.maxC})`, st.cages === st.maxC]];
+  else L = [[w.L.heim ? 'Alle ins Tierheim gebracht' : ZIEL[w.L.id] || 'Eigenen Server erreicht', true], [`80 % der Datenbits (${Math.floor((st.own || 0) / st.max * 100)} %)`, (st.own || 0) >= st.max * .8], [`Buchstaben S, D, S (${letters}/3)`, letters === 3], w.L.star ? [w.L.star[0], w.L.star[1](st)] : [`Alle Pinguine (${st.cages}/${st.maxC})`, st.cages === st.maxC]];
   L.push([zeit, st.t < w.L.par]); const old = save.best[id]?.ch || {}, m = {}; ['ziel', 'bits', 'sds', 'peng', 'zeit'].forEach((k, q) => m[k] = L[q][1] || !!old[k]); const T0 = st.t < w.L.par * 1.5 ? Math.min(500, (w.L.par * 1.5 - st.t) * 6) : 0, pts = Math.max(100, Math.round(L.filter(q => q[1]).length * 200 + (st.own || 0) * 10 + letters * 150 + st.cages * 150 + (st.extra || 0) + T0 - st.hits * 25 - st.deaths * 50)), altP = punkte(id); $('rp').textContent = `${zahl(pts)} Punkte` + (altP && pts > altP ? ', neuer Rekord!' : ''); save.best[id] = { ch: m, p: Math.max(pts, altP) }; store.set('dave.stand2', save);
   $('rt').textContent = B === 'krake' ? 'Daten befreit!' : B === 'llm' ? 'Monster eingesperrt!' : B === 'fax' ? 'Faxmonster erledigt!' : id === 'suche' ? 'Wohnwagen gefunden!' : w.L.name + ' geschafft!'; $('rw').textContent = T_(w.L.won); $('rl').innerHTML = L.map(([txt, v]) => `<li class="${v ? 'ok' : ''}"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.2 6.7 7.3 1-5.3 5.1 1.3 7.3L12 18.4l-6.5 3.5 1.3-7.3L1.500 9.500l7.300-1z"/></svg><span>${txt}</span></li>`).join('');
   $('next').textContent = last ? 'Zur Highscoreliste' : 'Nächstes Level'; setMode('result');
@@ -621,7 +635,7 @@ function frame(now) {
 }
 function render() { if (['title', 'dress', 'map', 'high', 'partner', 'daten'].includes(mode)) drawTitle(); else if (w) drawPlay(); }
 addEventListener('resize', () => { resize(); render(); });
-window.DaveGame = { get save() { return save; }, ids: LEVELS.map(l => l.id),  get s() { return { mode, P, w, st, boss, chase, cam, VW, VH }; }, start, render, tick(n = 1) { for (let i = 0; i < n && mode === 'play'; i++) { readInput(); time += DT; sim(); } }, keys, setMode };
+window.DaveGame = { G: G_, get save() { return save; }, ids: LEVELS.map(l => l.id),  get s() { return { mode, P, w, st, boss, chase, cam, VW, VH }; }, start, render, tick(n = 1) { for (let i = 0; i < n && mode === 'play'; i++) { readInput(); time += DT; sim(); } }, keys, setMode };
 function boot(d) {
   resize(); makeCoins(); if (d?.dave) dave = cleanDave(d.dave); Hoch.melden = () => { if (mode === 'high') highUI(); }; Hoch.figur = f => { const { name, ...d } = cleanDave(f); return d; }; Hoch.start(); setMode('title'); requestAnimationFrame(frame);
   const q = typeof d?.lv === 'string' ? LEVELS.findIndex(l => l.id === d.lv) : -1; if (q >= 0) { start(q, d.cp); setMode('pause'); }

@@ -104,11 +104,6 @@ const ZUSATZ = {
   loesch: [['karten', 3350, 130]]
 };
 for (const [id, p] of Object.entries(PARTNER)) for (const z of ZUSATZ[p.lv]) if (z[0] === 'karten') z[3] = { id };
-Object.assign(Snd.songs, {
-  tauch: { bpm: 96, root: 98, ch: [0, -4, 3, -2], bass: '0.....7.....a...', lead: '7...c...a...7...5...3...5.......', kick: 'x.........x.....', hat: '......x.......x.', wave: 'triangle' },
-  cloud: { bpm: 122, root: 117, ch: [0, 5, -3, 7], bass: '0..7..c..7..0.4.', lead: '4..7..b..9.7....2..5..9..7.4....', kick: 'x...x...x...x...', hat: '..x...x...x..xx.', wave: 'triangle' },
-  loesch: { bpm: 110, root: 104, ch: [0, 3, 5, 0], bass: '0.0...7.0.0..5..', lead: '0.3.5.6.5.3.....0.3.5.a.7.......', kick: 'x.....x.x.......', hat: '....x.x.....x.xx', wave: 'square' }
-});
 LEVELS.push(
   {
     id: 'suche', kind: 'Suchspiel auf dem Campingplatz', name: 'Wo ist der Wohnwagen?', song: 'camp', theme: 'platz', par: 90, walk: 1, intro: 'Der Wohnwagen mit dem eigenen Server ist gut getarnt. Folge dem Funksignal!',
