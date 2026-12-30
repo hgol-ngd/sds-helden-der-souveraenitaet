@@ -1,5 +1,6 @@
 // Musik: Klangerzeugung und Abspielen. Die Stücke stehen in js/stuecke.js, alles entsteht live im Browser.
 // Zupf-, Schlag- und Tasteninstrumente werden einmal berechnet und als Klang gemerkt, Bläser, Streicher und Orgeln laufen über Oszillatoren.
+(() => { // eigener Bereich, damit sich keine Namen mit den übrigen Dateien beißen
 const AKKORD = { '': [0, 4, 7], m: [0, 3, 7], 5: [0, 7, 12], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 9: [0, 4, 10, 14], m9: [0, 3, 10, 14], maj9: [0, 4, 11, 14], add9: [0, 4, 7, 14], sus4: [0, 5, 7], sus2: [0, 2, 7], '7sus4': [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10], '7b9': [0, 4, 10, 13], aug: [0, 4, 8] };
 const TONNAME = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -43,8 +44,8 @@ const teil = (f, r, sek, liste, o = {}) => { // Teiltöne [Verhältnis, Stärke,
 };
 const fm = (f, r, sek, o) => { const N = sek * r | 0, y = new Float32Array(N), w = 2 * Math.PI * f / r; for (let i = 0; i < N; i++) { const t = i / r, e = Math.exp(-6.9 * t / o.t); let m = 0; for (const [v, x, z] of o.m) m += x * Math.exp(-t / z) * Math.sin(w * v * i); y[i] = e * Math.sin(w * i + m); } return y; };
 const RECHNE = {
-  nylon: (f, r) => saite(f, r, 1.7, { t: 2.2, hell: .28, b: .5 }), stahl: (f, r) => saite(f, r, 1.7, { t: 2.4, hell: .55, b: .42, zupf: .13 }),
-  ukulele: (f, r) => saite(f, r, .9, { t: .9, hell: .4, b: .5, zupf: .3 }), banjo: (f, r) => saite(f, r, .8, { t: .75, hell: .7, b: .35, zupf: .1 }),
+  nylon: (f, r) => saite(f, r, 1.7, { t: 2.2, hell: .28, b: .5 }), stahl: (f, r) => saite(f, r, 1.7, { t: 2.2, hell: .4, b: .46, zupf: .16 }),
+  ukulele: (f, r) => saite(f, r, .9, { t: .9, hell: .4, b: .5, zupf: .3 }), banjo: (f, r) => saite(f, r, .8, { t: .7, hell: .5, b: .42, zupf: .12 }),
   harfe: (f, r) => saite(f, r, 2.2, { t: 3, hell: .22, b: .5, zupf: .4 }), pizz: (f, r) => saite(f, r, .5, { t: .42, hell: .25, b: .5, zupf: .3 }),
   daempf: (f, r) => saite(f, r, .3, { t: .22, hell: .4, b: .5 }), cembalo: (f, r) => saite(f, r, 1.1, { t: 1.3, hell: .8, b: .3, zupf: .08 }),
   klavier: (f, r) => teil(f, r, 1.8, [1, 2, 3, 4, 5, 6, 7].map(n => [n * Math.sqrt(1 + .0006 * n * n), [1, .55, .32, .2, .12, .07, .04][n - 1], 2.4 / (.6 + n * .5) * Math.min(1.4, (330 / f) ** .4)]), { klopf: .25 }),
@@ -53,10 +54,10 @@ const RECHNE = {
   spieluhr: (f, r) => teil(f, r, 1.3, [[1, 1, 1.4], [3.0, .25, .5], [6.2, .12, .2]], { klopf: .15 }), vibes: (f, r) => { const y = teil(f, r, 2, [[1, 1, 2.4], [4, .16, .7], [10, .04, .15]]); for (let i = 0; i < y.length; i++) y[i] *= 1 - .22 * Math.sin(34 * i / r); return y; },
   marimba: (f, r) => teil(f, r, .7, [[1, 1, .75], [3.93, .22, .2], [9.2, .06, .06]], { klopf: .3 }), xylo: (f, r) => teil(f, r, .5, [[1, 1, .4], [3, .4, .18], [6.1, .15, .08]], { klopf: .4, kf: .4 }),
   kalimba: (f, r) => teil(f, r, 1.1, [[1, 1, 1.1], [2, .12, .5], [5.8, .14, .12]], { klopf: .35 }), steel: (f, r) => teil(f, r, .9, [[1, 1, .9], [2.005, .5, .6], [3.01, .22, .35], [4.1, .1, .2]], { klopf: .2 }),
-  clav: (f, r) => saite(f, r, .5, { t: .5, hell: .85, b: .28, zupf: .06 }), pauke: (f, r) => teil(f, r, 1.3, [[1, 1, 1.3], [1.5, .5, .8], [1.99, .3, .5], [2.44, .18, .35]], { klopf: .8, kf: .12 }),
+  clav: (f, r) => saite(f, r, .5, { t: .45, hell: .5, b: .4, zupf: .08 }), pauke: (f, r) => teil(f, r, 1.3, [[1, 1, 1.3], [1.5, .5, .8], [1.99, .3, .5], [2.44, .18, .35]], { klopf: .8, kf: .12 }),
   kbass: (f, r) => { const a = saite(f, r, 1.1, { t: 1.2, hell: .16, b: .5, zupf: .35 }), b = teil(f, r, 1.1, [[1, .3, .9], [2, .2, .6], [3, .08, .3]], { klopf: .15 }); return a.map((x, i) => x * .9 + b[i]); },
   ebass: (f, r) => { const a = saite(f, r, 1.4, { t: 2, hell: .3, b: .5, zupf: .25 }), b = teil(f, r, 1.4, [[1, .3, 1.6], [2, .14, 1]]); return a.map((x, i) => x + b[i]); },
-  slap: (f, r) => { const a = saite(f, r, .8, { t: 1, hell: .8, b: .4, zupf: .1 }), b = teil(f, r, .8, [[1, .3, .8], [2, .18, .4]], { klopf: .3, kf: .5 }); return a.map((x, i) => x + b[i]); }
+  slap: (f, r) => { const a = saite(f, r, .8, { t: 1, hell: .5, b: .45, zupf: .12 }), b = teil(f, r, .8, [[1, .3, .8], [2, .18, .4]], { klopf: .3, kf: .5 }); return a.map((x, i) => x + b[i]); }
 };
 const rausch = (r, sek, t, fn) => { const N = sek * r | 0, y = new Float32Array(N); let a = 0, b = 0; for (let i = 0; i < N; i++) { const w = Math.random() * 2 - 1; a += (w - a) * fn[0]; b += (a - b) * fn[1]; y[i] = (a - b) * Math.exp(-6.9 * i / (t * r)); } return y; }; // Bandpass aus zwei Tiefpässen
 const plus = (a, b, g = 1) => { for (let i = 0; i < Math.min(a.length, b.length); i++) a[i] += b[i] * g; return a; };
@@ -65,7 +66,7 @@ const TROMMEL = { // [Lautstärke, Seite, Berechnung]
   k: [.5, 0, r => plus(fell(r, .32, 170, 50, .025, .34), rausch(r, .32, .02, [.5, .1]), .25)], K: [.5, 0, r => fell(r, .5, 90, 44, .04, .6)],
   s: [.34, .05, r => plus(rausch(r, .26, .2, [.75, .08]), fell(r, .26, 260, 185, .02, .13), .55)], b: [.2, .1, r => { const y = rausch(r, .3, .32, [.45, .08]); for (let i = 0; i < r * .03; i++) y[i] *= i / (r * .03); return y; }],
   r: [.26, .15, r => plus(teil(1700, r, .06, [[1, 1, .03], [.48, .7, .05]]), rausch(r, .06, .01, [.8, .1]), .4)], c: [.3, -.1, r => { const y = rausch(r, .25, .16, [.5, .14]); for (const q of [0, .011, .022]) for (let i = 0; i < r * .009; i++) y[(q * r | 0) + i] *= 1.8 * (1 - i / (r * .009)); return y; }],
-  h: [.13, .25, r => rausch(r, .07, .05, [1, .65])], o: [.12, .25, r => rausch(r, .35, .3, [1, .62])], y: [.12, .3, r => plus(teil(3300, r, .7, [[1, .4, .7], [1.47, .3, .6], [1.83, .25, .5]]), rausch(r, .7, .25, [1, .6]), .8)],
+  h: [.11, .25, r => rausch(r, .07, .05, [1, .65])], o: [.1, .25, r => rausch(r, .35, .3, [1, .62])], y: [.12, .3, r => plus(teil(3300, r, .7, [[1, .4, .7], [1.47, .3, .6], [1.83, .25, .5]]), rausch(r, .7, .25, [1, .6]), .8)],
   m: [.1, -.3, r => { const y = rausch(r, .1, .11, [.9, .5]); for (let i = 0; i < r * .02; i++) y[i] *= i / (r * .02); return y; }], t: [.12, -.25, r => plus(teil(5200, r, .2, [[1, .5, .15], [1.23, .5, .12], [.81, .3, .1]]), rausch(r, .2, .1, [1, .6]), .6)],
   w: [.24, -.35, r => teil(820, r, .1, [[1, 1, .07], [2.6, .3, .03]], { klopf: .2 })], W: [.24, -.25, r => teil(610, r, .1, [[1, 1, .08], [2.6, .3, .03]], { klopf: .2 })],
   g: [.3, .3, r => plus(fell(r, .22, 370, 320, .01, .2), rausch(r, .22, .02, [.5, .1]), .3)], G: [.36, .2, r => plus(fell(r, .32, 240, 205, .012, .32), rausch(r, .32, .02, [.4, .08]), .25)],
@@ -91,6 +92,8 @@ const HALTE = {
 };
 // Hall und Seite je Klang; was fehlt, liegt nah an der Mitte
 const RAUM = { floete: [.3, -.12], pfeif: [.3, .1], okarina: [.4, 0], geige: [.3, -.2], streicher: [.45, .15], streichkurz: [.3, .15], cello: [.35, .25], trompete: [.25, .12], blech: [.25, -.18], horn: [.4, -.25], posaune: [.2, .2], klarinette: [.25, .15], sax: [.25, .1], akkordeon: [.2, -.1], warm: [.35, 0], synth: [.35, 0], theremin: [.5, 0], flaeche: [.45, 0], chor: [.6, 0], surf: [.45, -.1], zerr: [.15, -.15], kirche: [.6, 0], nylon: [.2, -.25], stahl: [.18, .28], ukulele: [.15, -.25], banjo: [.12, .28], harfe: [.4, .3], pizz: [.3, .25], daempf: [.12, .32], klavier: [.2, -.15], honky: [.15, -.12], epiano: [.25, -.18], glocke: [.45, .3], spieluhr: [.4, .28], vibes: [.35, .2], marimba: [.2, .28], xylo: [.2, .3], kalimba: [.35, -.25], steel: [.3, .12], cembalo: [.25, .25], clav: [.08, .28], pauke: [.35, .1] };
+// Abgleich in Dezibel, damit alle Instrumente gleich laut wirken (gemessen)
+const EICH = { floete: -4.5, pfeif: -2.5, okarina: -6, klarinette: -2.5, geige: 3, streicher: 3, streichkurz: 3, cello: -1, trompete: 3, blech: 3.5, horn: -3.5, posaune: 2, tuba: -5, sax: 3, akkordeon: 3, warm: .7, synth: 2.5, theremin: -4.5, flaeche: 3, chor: 2.5, zerr: 3, surf: -1, sbass: -3, sub: -4, nylon: 1.5, stahl: 3.5, ukulele: 3.5, banjo: 4.5, pizz: 5, daempf: 6, cembalo: 5, honky: 1.5, epiano: -1.5, vibes: -1.5, marimba: 1.5, xylo: 3, kalimba: 1, steel: 1.5, clav: 4, kbass: 2, ebass: .5, slap: 3.5 };
 const WIRBEL = { snare: ['s', '..o.X.xX'], tom: ['TTUU', 'x.xxX.xx'], besen: ['b', '..x...xx'], conga: ['gGgG', 'x.xxx.x.'], klatsch: ['c', '....x.x.'], holz: ['wWwW', 'x.x.xxx.'] };
 
 Object.assign(Snd, {
@@ -114,7 +117,7 @@ Object.assign(Snd, {
     const p = s.plan[n % s.plan.length], T = s.takt, R = p.arr, ev = [], runde = Math.floor(n / s.plan.length), tr = runde % 2 ? s.dreh || 0 : 0, letzt = p.i === p.von - 1, A = i => { let a = p.a[0]; for (const x of p.a) if (x.i <= i) a = x; return a; };
     const auf = i => (i ? i % 4 ? .86 : .95 : 1), muster = x => { const l = x.split('|'); return l[p.i % l.length].replace(/ /g, ''); };
     const stimme = (noten, wer, v) => { if (noten && wer) for (const w of wer.split('&')) { const h = w.includes('~'), o = (w.split('+').length - 1 - (w.split('_').length - 1)) * 12, k = w.replace(/[~+_]/g, ''); for (const e of noten) { let q = e.n; if (h) { const a = A(e.i); let b = 99; for (const x of a.iv) for (let z = 24; z < 108; z += 12) { const y = a.w + x + z, u = e.n - y; if (u >= 3 && u < b) { b = u; q = y; } } } ev.push({ i: e.i, k, n: q + o + tr, d: e.d, v: v * auf(e.i) * (h ? .5 : 1) }); } } };
-    stimme(p.m, R.l, .9); stimme(p.n, R.n, .55);
+    stimme(p.m, R.l, 1.05); stimme(p.n, R.n, .55);
     if (R.b) { // Bass
       const k = R.b[0].replace(/_/g, ''), mu = R.b[1], lauf = mu === 'lauf', x = lauf ? '1...'.repeat(T / 4) : muster(mu), tief = q => { let y = q % 12 + 24; while (y < 31) y += 12; return y; };
       for (let i = 0; i < T; i++) { const c = x[i]; if (!c || c === '.' || c === '-') continue; let d = 1; while (x[i + d] === '-') d++; const a = A(i), g = tief(a.b), next = p.a.find(z => z.i > i) || p.folgt; let q = g;
@@ -125,8 +128,8 @@ Object.assign(Snd, {
       const o = (kk.split('+').length - 1 - (kk.split('_').length - 1)) * 12, k = kk.replace(/[+_]/g, ''), x = muster(mu), sl = '_v' + ly++;
       for (let i = 0; i < T; i++) { const c = x[i]; if (!c || c === '.' || c === '-') continue; let d = 1; while (x[i + d] === '-') d++; const a = A(i), vor = this.vor[sl], L = vor?.a === a ? vor.L : this.lage(a, vor?.L, 63); this.vor[sl] = { a, L };
         const zupf = !!RECHNE[k] && !HALTE[k], len = d === 1 && zupf ? 6 : d;
-        if (c === 'x' || c === 'X' || c === 'u') { const rev = c === 'u' ? [...L].reverse() : L; rev.forEach((q, j) => ev.push({ i, off: /nylon|stahl|ukulele|banjo|harfe|cembalo/.test(k) ? j * .011 : 0, k, n: q + o + tr, d: len, v: v * (c === 'X' ? 1.2 : c === 'u' ? .7 : 1) * .62 * auf(i) })); }
-        else { const j = +c; ev.push({ i, k, n: L[j % L.length] + 12 * (j / L.length | 0) + o + tr, d: zupf ? Math.max(len, 5) : d, v: v * auf(i) }); } } }
+        if (c === 'x' || c === 'X' || c === 'u') { const rev = c === 'u' ? [...L].reverse() : L; rev.forEach((q, j) => ev.push({ i, off: /nylon|stahl|ukulele|banjo|harfe|cembalo/.test(k) ? j * .011 : 0, k, n: q + o + tr, d: len, v: v * (c === 'X' ? 1.2 : c === 'u' ? .7 : 1) * .6 * auf(i) })); }
+        else { const j = +c; ev.push({ i, k, n: L[j % L.length] + 12 * (j / L.length | 0) + o + tr, d: zupf ? Math.max(len, 5) : d, v: v * 1.2 * auf(i) }); } } }
     if (R.d) { const F = letzt && R.f && WIRBEL[R.f], ab = T - 8; // Schlagwerk, am Teilende ein Wirbel
       for (const g of R.d.trim().split(/\s+/)) { const [t, mu] = g.split(':'), x = muster(mu); for (let i = 0; i < T; i++) { const c = x[i % x.length]; if (c === '.' || F && i >= ab && 'srcbgGwW'.includes(t)) continue; ev.push({ i, t, v: { x: .75, X: 1, o: .38 }[c] }); } }
       if (F) for (let i = 0; i < 8; i++) { const c = F[1][i]; if (c !== '.') ev.push({ i: ab + i, t: F[0][(i >> 1) % F[0].length], v: { x: .7, X: 1, o: .4 }[c] }); }
@@ -159,12 +162,13 @@ Object.assign(Snd, {
       this.hall = b;
     }
     const g = A.createGain(), dry = A.createGain(), hs = A.createGain(), cv = A.createConvolver(), hoch = A.createBiquadFilter(), k = A.createDynamicsCompressor(); cv.buffer = this.hall; hs.gain.value = s?.hall ?? 1;
-    hoch.type = 'highshelf'; hoch.frequency.value = 4200; hoch.gain.value = -3; k.threshold.value = -15; k.ratio.value = 2.5; k.attack.value = .01; k.release.value = .2;
+    hoch.type = 'highshelf'; hoch.frequency.value = 4200; hoch.gain.value = -4.5; k.threshold.value = -15; k.ratio.value = 2.5; k.attack.value = .01; k.release.value = .2;
     dry.connect(hoch); hs.connect(cv); cv.connect(hoch); hoch.connect(g); g.connect(k); k.connect(this.out); g.gain.value = s?.laut || 1; this.bus = { g, dry, hs, all: [g, dry, hs, cv, hoch, k], n: this.track, kan: {} };
   },
   kanal(k, hall, seite) { const B = this.bus; if (B.kan[k]) return B.kan[k]; const A = this.ac, g = A.createGain(), h = A.createGain(); h.gain.value = hall; let z = g; if (A.createStereoPanner) { z = A.createStereoPanner(); z.pan.value = seite; g.connect(z); } z.connect(B.dry); z.connect(h); h.connect(B.hs); B.all.push(g, h, z); return B.kan[k] = g; },
-  trommel(t, at, v) { const [l, s] = TROMMEL[t], A = this.ac, q = A.createBufferSource(), g = A.createGain(); q.buffer = this.probe(t, ''); q.playbackRate.value = .985 + Math.random() * .03; g.gain.value = l * v; q.connect(g); g.connect(this.kanal('*' + t, 'kK'.includes(t) ? .02 : .12, s)); q.start(at); },
+  trommel(t, at, v) { const [l, s] = TROMMEL[t], A = this.ac, q = A.createBufferSource(), g = A.createGain(); q.buffer = this.probe(t, ''); q.playbackRate.value = .985 + Math.random() * .03; g.gain.value = l * v * 1.45; q.connect(g); g.connect(this.kanal('*' + t, 'kK'.includes(t) ? .02 : .12, s)); q.start(at); },
   ton(k, n, at, d, v, bass) {
+    v *= 10 ** ((EICH[k] || 0) / 20);
     const A = this.ac, R = RAUM[k] || [bass ? .04 : .2, 0], z = this.kanal(k + (bass ? 'b' : ''), R[0], bass ? 0 : R[1]), o = HALTE[k];
     if (!o) { const q = this.raster(n), s = A.createBufferSource(), g = A.createGain(), l = v * (bass ? .55 : .72); s.buffer = this.probe(k, q); s.playbackRate.value = 2 ** ((n - q) / 12); const e = at + d + (bass ? .02 : .1); g.gain.setValueAtTime(l, at); g.gain.setValueAtTime(l, e); g.gain.setTargetAtTime(0, e, bass ? .03 : .09); s.connect(g); g.connect(z); s.start(at); s.stop(e + .5); return; }
     if (o.kurz) d = Math.min(d, .16); const f = 440 * 2 ** ((n - 69) / 12), g = A.createGain(), a = Math.min(o.a, d * .6), e = at + Math.max(d, a + .01), l = v * o.v * Math.min(1.25, Math.max(.7, (520 / f) ** .25)), stop = e + o.r * 1.6 + .05; let ein = g;
@@ -193,3 +197,5 @@ Object.assign(Snd, {
     }
   }
 });
+Snd.baukasten = { HALTE, RECHNE, TROMMEL, AKKORD, lesNoten };
+})();
