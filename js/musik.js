@@ -59,18 +59,18 @@ const RECHNE = {
   slap: (f, r) => { const a = saite(f, r, .8, { t: 1, hell: .8, b: .4, zupf: .1 }), b = teil(f, r, .8, [[1, .3, .8], [2, .18, .4]], { klopf: .3, kf: .5 }); return a.map((x, i) => x + b[i]); }
 };
 const rausch = (r, sek, t, fn) => { const N = sek * r | 0, y = new Float32Array(N); let a = 0, b = 0; for (let i = 0; i < N; i++) { const w = Math.random() * 2 - 1; a += (w - a) * fn[0]; b += (a - b) * fn[1]; y[i] = (a - b) * Math.exp(-6.9 * i / (t * r)); } return y; }; // Bandpass aus zwei Tiefpässen
-const plus = (a, b, g = 1) => { for (let i = 0; i < Math.min(a.length, b.length); i++) a[i] += b[i] * g; return a; };
+const plus_ = (a, b, g = 1) => { for (let i = 0; i < Math.min(a.length, b.length); i++) a[i] += b[i] * g; return a; };
 const fell = (r, sek, f0, f1, k, t) => { const N = sek * r | 0, y = new Float32Array(N); let p = 0; for (let i = 0; i < N; i++) { const s = i / r; p += 2 * Math.PI * (f1 + (f0 - f1) * Math.exp(-s / k)) / r; y[i] = Math.sin(p) * Math.exp(-6.9 * s / t) * Math.min(1, i / 20); } return y; };
 const TROMMEL = { // [Lautstärke, Seite, Berechnung]
-  k: [.5, 0, r => plus(fell(r, .32, 170, 50, .025, .34), rausch(r, .32, .02, [.5, .1]), .25)], K: [.5, 0, r => fell(r, .5, 90, 44, .04, .6)],
-  s: [.34, .05, r => plus(rausch(r, .26, .2, [.75, .08]), fell(r, .26, 260, 185, .02, .13), .55)], b: [.2, .1, r => { const y = rausch(r, .3, .32, [.45, .08]); for (let i = 0; i < r * .03; i++) y[i] *= i / (r * .03); return y; }],
-  r: [.26, .15, r => plus(teil(1700, r, .06, [[1, 1, .03], [.48, .7, .05]]), rausch(r, .06, .01, [.8, .1]), .4)], c: [.3, -.1, r => { const y = rausch(r, .25, .16, [.5, .14]); for (const q of [0, .011, .022]) for (let i = 0; i < r * .009; i++) y[(q * r | 0) + i] *= 1.8 * (1 - i / (r * .009)); return y; }],
-  h: [.13, .25, r => rausch(r, .07, .05, [1, .65])], o: [.12, .25, r => rausch(r, .35, .3, [1, .62])], y: [.12, .3, r => plus(teil(3300, r, .7, [[1, .4, .7], [1.47, .3, .6], [1.83, .25, .5]]), rausch(r, .7, .25, [1, .6]), .8)],
-  m: [.1, -.3, r => { const y = rausch(r, .1, .11, [.9, .5]); for (let i = 0; i < r * .02; i++) y[i] *= i / (r * .02); return y; }], t: [.12, -.25, r => plus(teil(5200, r, .2, [[1, .5, .15], [1.23, .5, .12], [.81, .3, .1]]), rausch(r, .2, .1, [1, .6]), .6)],
+  k: [.5, 0, r => plus_(fell(r, .32, 170, 50, .025, .34), rausch(r, .32, .02, [.5, .1]), .25)], K: [.5, 0, r => fell(r, .5, 90, 44, .04, .6)],
+  s: [.34, .05, r => plus_(rausch(r, .26, .2, [.75, .08]), fell(r, .26, 260, 185, .02, .13), .55)], b: [.2, .1, r => { const y = rausch(r, .3, .32, [.45, .08]); for (let i = 0; i < r * .03; i++) y[i] *= i / (r * .03); return y; }],
+  r: [.26, .15, r => plus_(teil(1700, r, .06, [[1, 1, .03], [.48, .7, .05]]), rausch(r, .06, .01, [.8, .1]), .4)], c: [.3, -.1, r => { const y = rausch(r, .25, .16, [.5, .14]); for (const q of [0, .011, .022]) for (let i = 0; i < r * .009; i++) y[(q * r | 0) + i] *= 1.8 * (1 - i / (r * .009)); return y; }],
+  h: [.13, .25, r => rausch(r, .07, .05, [1, .65])], o: [.12, .25, r => rausch(r, .35, .3, [1, .62])], y: [.12, .3, r => plus_(teil(3300, r, .7, [[1, .4, .7], [1.47, .3, .6], [1.83, .25, .5]]), rausch(r, .7, .25, [1, .6]), .8)],
+  m: [.1, -.3, r => { const y = rausch(r, .1, .11, [.9, .5]); for (let i = 0; i < r * .02; i++) y[i] *= i / (r * .02); return y; }], t: [.12, -.25, r => plus_(teil(5200, r, .2, [[1, .5, .15], [1.23, .5, .12], [.81, .3, .1]]), rausch(r, .2, .1, [1, .6]), .6)],
   w: [.24, -.35, r => teil(820, r, .1, [[1, 1, .07], [2.6, .3, .03]], { klopf: .2 })], W: [.24, -.25, r => teil(610, r, .1, [[1, 1, .08], [2.6, .3, .03]], { klopf: .2 })],
-  g: [.3, .3, r => plus(fell(r, .22, 370, 320, .01, .2), rausch(r, .22, .02, [.5, .1]), .3)], G: [.36, .2, r => plus(fell(r, .32, 240, 205, .012, .32), rausch(r, .32, .02, [.4, .08]), .25)],
+  g: [.3, .3, r => plus_(fell(r, .22, 370, 320, .01, .2), rausch(r, .22, .02, [.5, .1]), .3)], G: [.36, .2, r => plus_(fell(r, .32, 240, 205, .012, .32), rausch(r, .32, .02, [.4, .08]), .25)],
   T: [.42, -.2, r => fell(r, .35, 220, 140, .04, .34)], U: [.48, .2, r => fell(r, .45, 150, 88, .05, .45)], C: [.17, -.15, r => rausch(r, 1.5, 1.5, [.95, .35])], B: [.15, .3, r => teil(560, r, .2, [[1, 1, .16], [1.5, .8, .12], [2.9, .2, .05]])],
-  x: [.2, .35, r => plus(teil(1900, r, .05, [[1, 1, .03], [1.34, .6, .02]]), rausch(r, .05, .015, [1, .3]), .8)], j: [.17, -.3, r => plus(teil(1200, r, .06, [[1, .5, .03], [2.3, .4, .02]]), rausch(r, .06, .02, [.9, .2]), 1)]
+  x: [.2, .35, r => plus_(teil(1900, r, .05, [[1, 1, .03], [1.34, .6, .02]]), rausch(r, .05, .015, [1, .3]), .8)], j: [.17, -.3, r => plus_(teil(1200, r, .06, [[1, .5, .03], [2.3, .4, .02]]), rausch(r, .06, .02, [.9, .2]), 1)]
 };
 
 // ---- gehaltene Klänge: w Oszillatoren [Form, Vielfaches, Stärke, Verstimmung], q Filter [Vielfaches am Anfang, danach], a Einschwingen, r Ausklingen ----

@@ -12,7 +12,7 @@
 //   figur(G)             zeichnet die Figur selbst (Weltmaße), z. B. auf einer Rakete. Dafür G.figur(x, y, groesse, {st, dir, ph})
 //   hud(G)               ganz oben, in Bildschirmmaßen
 //   label(G)             [Schlagknopf, Sprungknopf] fürs Handy, '' blendet den Sprungknopf aus
-//   noGround, noGoo, noFront, frei (Joystick ohne Vorzugsrichtung), unten (Meldungen unten), minY (oberste Kamera)
+//   noGround, noGoo, noFront, frei (Joystick ohne Vorzugsrichtung), unten (Meldungen unten), rennen (Platz für die Rennanzeige), minY (oberste Kamera)
 // }
 // G: c w st P cam inp{x,jump,hit,down} press{jump,hit,down} (nur im Moment des Drückens) VW VH t S dave touch calm
 //    clamp appr burst dust word quake toast plus(x,y,punkte) hurt(vonX, grund) die win sichern(x,y) bubble({x,y,txt}) figur blink fx tone hudQ hud stop
