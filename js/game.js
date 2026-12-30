@@ -13,7 +13,7 @@ function cleanDave(o) { // gespeicherte Figur prüfen, unbekannte Werte verwerfe
   if (typeof o.name === 'string' && o.name.trim()) d.name = o.name.slice(0, 12); if (typeof o.logo === 'string') d.logo = o.logo.slice(0, 4); return d;
 }
 const oldFig = store.get('dave.figur'); const figKey = () => wer === 'maria' ? 'dave.figurM' : 'dave.figur2'; let dave = cleanDave(store.get(figKey()));
-function waehle(k) { wer = k; store.set('dave.wer', k); dave = cleanDave(store.get(figKey())); titleUI(); if (mode === 'dress') wardrobe(); }
+function waehle(k) { Film.heim(); wer = k; store.set('dave.wer', k); dave = cleanDave(store.get(figKey())); titleUI(); if (mode === 'dress') wardrobe(); }
 function cleanSave(o, old) { // Fortschritt liegt jetzt pro Level-Name; alter Stand (Nummern) wird umgerechnet
   const v = { best: {}, open: {}, all: !!o?.all, partners: {}, wissen: {}, skip: {} }; for (const f of ['wissen', 'skip']) for (const k in o?.[f] || {}) if (/^[a-z]+(:\d)?$/.test(k)) v[f][k] = 1; if (o?.partners) for (const k in PARTNER) if (o.partners[k]) v.partners[k] = 1; if (o) { for (const l of LEVELS) { if (o.best?.[l.id]?.ch) v.best[l.id] = o.best[l.id]; if (o.open?.[l.id]) v.open[l.id] = 1; } }
   else if (old) ['klick', 'wolke', 'box', 'flucht', 'krake'].forEach((id, i) => { if (old.best?.[i]?.ch) v.best[id] = old.best[i]; if (i < old.open) v.open[id] = 1; });
@@ -554,11 +554,13 @@ function drawPlay() {
   if (bubble && !P.dead) drawBubble(bubble); c.restore(); if (!w.L.walk && !w.L.swim && !M.noFront) drawFront(c, S, cam, VW, VH); if (M.hud) { c.save(); M.hud(G_); c.restore(); }
   if (P.dead > .75) { c.fillStyle = `rgba(29,16,38,${(P.dead - .75) * 4})`; c.fillRect(0, 0, VW, VH); }
 }
+let freiH = 200, freiT = 0, freiAb = 0; // Platz unter dem Menü im Hochformat
 function drawTitle() {
   if (mode !== 'dress') { // Startseite: Neonportal, davor beide Figuren
     const t = time, wide = W > H * 1.05, r = wide ? Math.min(VH * .29, VW * .15) : Math.min(VW * .2, VH * .12), cx = wide ? VW * .74 : VW * .5, cy = wide ? VH * .4 : VH * .8; c.setTransform(sc, 0, 0, sc, 0, 0); titelbild(c, VW, VH, t, cx, cy, r); if (mode === 'title') {
       const z = wide ? Math.min(3.1, VH / 250) : Math.min(1.5, VH / 620), y = VH - (wide ? VH * .07 : 14), other = wer === 'dave' ? 'maria' : 'dave'; other !== neben.k && (neben = { k: other, d: (() => { const m = wer; wer = other; const d = cleanDave(store.get(figKey())); wer = m; return d; })() });
-      for (const [d, x, dir, st, q] of [[neben.d, cx + r * (wide ? .85 : 1.3), -1, 'idle', .9], [dave, cx - r * (wide ? .75 : 1.2), 1, 'idle', 1.06]]) { c.fillStyle = 'rgba(2,8,30,.5)'; c.beginPath(); c.ellipse(x, y + 4, 34 * z * q, 7 * z * q, 0, 0, 7); c.fill(); c.save(); c.translate(x, y); c.scale(dir * z * q, z * q); drawDave(c, d, { st, t: t + q, ph: 0, k: 0, dir, sx: 1, sy: 1, sway: Math.sin(t * 2) * 2 }); c.restore(); }
+      if (freiT !== W * 1e4 + H || t - freiAb > 1) { freiT = W * 1e4 + H; freiAb = t; const e = document.querySelector('.title .recht'); freiH = (H - e.getBoundingClientRect().bottom) * VH / H - 12; }
+      Film.zeichne(c, { VW, VH, t, cx, cy, r, breit: wide, frei: freiH, ruhig: calm, figuren: [dave, neben.d], plaetze: [[cx - r * (wide ? .75 : 1.2), y, z * 1.06, 1], [cx + r * (wide ? .85 : 1.3), y, z * .9, -1]] });
     } return;
   }
   const s = scene('camp'), t = time, wide = W > H * 1.05; c.setTransform(sc, 0, 0, sc, 0, 0); const cm = { x: 300 + t * 12, y: 800 - VH }; drawBack(c, s, cm, VW, VH, t);
