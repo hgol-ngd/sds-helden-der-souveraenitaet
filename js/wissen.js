@@ -60,6 +60,9 @@ const TIPPS = {
   'basar:0': ['vertrag', 'Vereinbart eine Nacht Bedenkzeit, bevor jemand unterschreibt.'],
   'basar:1': ['schutz', 'Hol die Datenschutzbeauftragten dazu, bevor die ersten Daten fließen.'],
   'basar:2': ['vertrag', 'Rechne fünf Jahre durch, mit Einführung, Schulung, Schnittstellen und Ausstieg.'],
+  'budget:0': ['vertrag', 'Trag bei eurem nächsten Kauf neben dem Preis auch ein, wie viele Arbeitsstunden er pro Jahr kostet.'],
+  'budget:1': ['vertrag', 'Bitte vor der nächsten Verlängerung schriftlich um eine Obergrenze für Preiserhöhungen.'],
+  'budget:2': ['vertrag', 'Schätz grob, was der Umzug eurer wichtigsten Software kosten würde, und nimm die Zahl in die Planung auf.'],
   'tresor:0': ['sicher', 'Schalte die Verschlüsselung auf allen Laptops und Diensthandys ein.'],
   'tresor:1': ['sicher', 'Leg einen Ersatzschlüssel sicher ab und regle, wer ihn holen darf.']
 };
