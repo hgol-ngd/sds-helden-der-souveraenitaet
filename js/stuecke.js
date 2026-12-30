@@ -4,7 +4,7 @@
 // takt: Sechzehntel je Takt (16 = 4/4, 12 = 3/4 oder 6/8, 14 = 7/8, 20 = 5/4). sw, sw16: Swing. dreh: Halbtöne, um die jeder zweite Durchlauf versetzt ist.
 Snd.songs = {
   // Ska-Pop mit Bläsern: die Erkennungsmelodie
-  titel: { bpm: 126, k: 0, dreh: 2, laut: 0.73,
+  titel: { bpm: 126, k: 0, dreh: 2, laut: 0.74,
     teile: {
       I: { ch: 'C|Am|F|G7' },
       A: { ch: 'C|Am|F|G|C|E7|Am F|G7', m: 'G2 cd e2 dc|A3 c e4|f2 ed c2 de|d6 G2|G2 cd e2 g2|^g2 e2 b3 a|a2 ge f2 a2|g6 z2', n: 'z4 G2E2|z4 A2E2|z4 A2F2|B2BAG2z2|z4 G2E2|z4 ^G2B2|c4 A2c2|B2AGF2D2' },
@@ -19,7 +19,7 @@ Snd.songs = {
     form: 'I.ein A.ska A.voll B.ska C.sanft A.solo B.voll C.sanft A.voll' },
 
   // Bossa nova: ruhig, weil man auf der Karte verweilt
-  karte: { bpm: 124, k: -1, dreh: 2, laut: 0.85,
+  karte: { bpm: 124, k: -1, dreh: 2, laut: 0.92,
     teile: {
       A: { ch: 'Fmaj7|Fmaj7|G7|G7|Gm7|C7|Fmaj7|Gm7 C7', m: 'c3 A2 z2 A|c3 e d2 c2|=B3 G2 z3|z2 G2 =B2 d2|B3 G2 z2 G|B3 d c2 B2|A4 c4-|c2 z6' },
       B: { ch: 'Bbmaj7|Bbm6|Am7|D7b9|Gm7|C9|Fmaj7|F7', m: 'd3 f2 z2 d|_d3 f2 z2 d|c3 e g2 e2|_e4 d2 c2|B2 AB d2 f2|e3 d2 z2 c|A6 z2|z2 c2 _e2 c2' },
@@ -33,7 +33,7 @@ Snd.songs = {
     form: 'C.leise A.floete B.floete C.luftig A.vibes B.gitarre A.gitarre C.luftig B.vibes' },
 
   // Sonniger Folk: Pfeifen und Ukulele
-  klick: { bpm: 108, k: 1, dreh: 3, laut: 0.81,
+  klick: { bpm: 108, k: 1, dreh: 3, laut: 0.92,
     teile: {
       I: { ch: 'G|C|G|D' },
       A: { ch: 'G|C|G|D|G|C|D7|G', m: 'D2 G2 B2 AG|E2 G2 c4|B2 AG B2 d2|A6 z2|D2 G2 B2 d2|e2 dc G2 c2|B2 AG F2 A2|G6 z2' },
@@ -62,7 +62,7 @@ Snd.songs = {
     form: 'A.ein A.geige B.banjo A.duo C.weit B.geige A.banjo C.geige B.duo A.duo' },
 
   // Schwebender Elektro-Pop mit E-Piano
-  wolke: { bpm: 100, k: 1, dreh: -2, laut: 0.81,
+  wolke: { bpm: 100, k: 1, dreh: -2, laut: 0.80,
     teile: {
       I: { ch: 'Em9|Cmaj7|G|D' },
       A: { ch: 'Em9|Cmaj7|G|D|Em9|Cmaj7|Am7|Bm7', m: 'z2 B2 d2 e2|g4 f2 e2|d6 B2|A6 z2|z2 B2 d2 e2|b4 a2 g2|e6 g2|f6 z2' },
@@ -76,7 +76,7 @@ Snd.songs = {
     form: 'I.nebel A.treib B.glanz C.still I.nebel A.glanz B.treib C.still B.glanz' },
 
   // Musette-Walzer zum Hausbesuch
-  haus: { bpm: 156, takt: 12, k: 0, dreh: -2, laut: 0.95,
+  haus: { bpm: 156, takt: 12, k: 0, dreh: -2, laut: 0.90,
     teile: {
       A: { ch: 'Am|Am|Dm|Dm|G7|G7|C|E7|Am|Am|Dm|Dm|E7|E7|Am|Am', m: 'e2 A2 c2|e4 f2|d2 A2 d2|f6|d2 G2 B2|d4 e2|c2 G2 c2|e6|e2 a2 g2|e4 c2|d2 ed cd|f4 d2|e2 ^g2 b2|d4 B2|A6-|A4 z2' },
       B: { ch: 'C|C|G7|G7|G7|G7|C|C|C|C7|F|Fm6|C/G|G7|C|E7', m: 'g3 e ce|g4 a2|f3 d Bd|f4 g2|d3 e f2|a2 g2 f2|e6-|e4 z2|g3 e ce|g4 _b2|a2 f2 c2|_a4 f2|g2 e2 c2|d4 B2|c4 d2|e4 z2' },
@@ -90,7 +90,7 @@ Snd.songs = {
     form: 'A.klein B.tanz C.klari A.duett B.spiel C.duett A.klari B.duett' },
 
   // Calypso mit Steeldrum
-  trampolin: { bpm: 112, k: 2, dreh: 3, laut: 0.89,
+  trampolin: { bpm: 112, k: 2, dreh: 3, laut: 0.93,
     teile: {
       A: { ch: 'D|G|A7|D|D|G|A7|D', m: 'F2 A d2 A f2|g2 d B2 d g2|e2 c A2 c e2|d3 A F4|F2 A d2 f a2|b2 g d2 B d2|c2 e g2 f e2|d6 z2' },
       B: { ch: 'G|D|Em|A|G|D|Em A|D', m: 'b2 ba g2 d2|a2 af d4|g2 gf e2 B2|c2 e2 a4|b2 ba g2 b2|a2 fd A2 d2|e2 g2 f2 e2|d6 z2' },
@@ -104,7 +104,7 @@ Snd.songs = {
     form: 'A.ein A.steel B.blech C.marimba A.steel B.fest C.blech A.ein B.marimba A.fest' },
 
   // Detektiv-Jazz mit gehendem Bass
-  suche: { bpm: 112, k: -1, sw: .3, dreh: 3, laut: 1.24,
+  suche: { bpm: 112, k: -1, sw: .3, dreh: 3, laut: 1.16,
     teile: {
       I: { ch: 'Dm6|Dm6|Dm6|A7' },
       A: { ch: 'Dm6|Dm6|Gm6|Dm6|Dm6|Bb7|A7|Dm6', m: 'z2 DF A2 z A|_A2 G2 F2 z2|z2 G_B d2 z d|^c2 =c2 A2 z2|z2 DF A2 d2|f2 d_B _A2 z2|G2 E^C B,^C E2|D4 z4' },
@@ -119,7 +119,7 @@ Snd.songs = {
     form: 'I.schleich A.vibes A.klari B.vibes C.pizz A.sax B.klari I.schleich C.vibes B.sax A.pizz' },
 
   // Unterwasser-Walzer mit Harfe
-  tauch: { bpm: 88, takt: 12, k: -3, dreh: 2, laut: 0.95,
+  tauch: { bpm: 88, takt: 12, k: -3, dreh: 2, laut: 0.93,
     teile: {
       A: { ch: 'Ebmaj7|Cm9|Abmaj7|Bbsus4 Bb|Ebmaj7|Gm7|Abmaj7|Bb', m: 'G4 B2|d4 e2|c6|f4 d2|g4 f2|d4 B2|c2 e2 g2|f6' },
       B: { ch: 'Abmaj7|Abm6|Ebmaj7|Cm7|Fm9|Bb7sus4|Ebmaj9|Ebmaj9', m: 'e4 c2|_c4 e2|d4 g2|e6|g3 f e2|e4 c2|d6-|d4 z2' },
@@ -132,7 +132,7 @@ Snd.songs = {
     form: 'A.tief A.vibes B.floete C.weite A.floete B.vibes C.tief B.weite' },
 
   // Irischer Jig auf dem Fluss
-  fluss: { bpm: 168, takt: 12, k: 2, dreh: -2, laut: 0.64,
+  fluss: { bpm: 168, takt: 12, k: 2, dreh: -2, laut: 0.68,
     teile: {
       A: { ch: 'D|D|G|A|D|Bm|G A|D', m: 'dAF DFA|dcd fed|BGB dBG|ABc e2 c|dAF DFA|d2 f bfd|gfe dcB|A2 F D3' },
       B: { ch: 'Bm|A|G|D|Bm|A|G A|D', m: 'f2 b fdB|e2 a ecA|d2 g dBG|A2 d f3|f2 b fdB|c2 e a2 g|fed ecA|d3 d3' },
@@ -146,7 +146,7 @@ Snd.songs = {
     form: 'A.ein A.geige B.geige C.ruhig A.banjo B.beide C.ruhig A.beide B.banjo B.beide' },
 
   // Rätselhafter Fünfvierteltakt für die Blackbox
-  box: { bpm: 116, takt: 20, k: 0, dreh: 3, laut: 1.14,
+  box: { bpm: 116, takt: 20, k: 0, dreh: 3, laut: 1.08,
     teile: {
       I: { ch: 'Am|Am|Fmaj7|E7' },
       A: { ch: 'Am|Am|Fmaj7|E7|Am|Dm6|F E7|Am', m: 'A3 c e2 z4|e3 d c2 B2 z2|A3 c e2 g2 z2|^g4 e2 z4|A3 c e2 a4|b3 a f2 d2 z2|c4 z e2 d B2|A6 z4' },
@@ -159,7 +159,7 @@ Snd.songs = {
     form: 'I.tick A.geister I.tick B.klari A.klari B.glocke I.tick A.glocke B.geister' },
 
   // Surf-Rock auf dem Board
-  skate: { bpm: 160, k: 1, dreh: -2, laut: 0.74,
+  skate: { bpm: 160, k: 1, dreh: -2, laut: 0.77,
     teile: {
       A: { ch: 'Em|Em|G|D|Em|Em|Am|B7', m: 'E2 GA B2 AG|B2 e2 e4|d2 dB G2 B2|A6 z2|E2 GA B2 AG|B2 e2 g4|e2 ec A2 c2|B6 z2' },
       B: { ch: 'C|G|Am|Em|C|G|F#m7b5|B7', m: 'g3 g g2 e2|d3 B G4|a3 a a2 e2|g3 e B4|g3 g g2 a2|b3 g d4|a2 e2 c2 A2|B2 ^d2 f2 z2' },
@@ -173,7 +173,7 @@ Snd.songs = {
     form: 'A.ein A.surf B.orgel A.klar C.halb B.surf A.orgel C.halb B.klar A.surf' },
 
   // Weite Filmmusik im freien Fall
-  fall: { bpm: 96, k: 2, dreh: 3, laut: 0.80,
+  fall: { bpm: 96, k: 2, dreh: 3, laut: 0.77,
     teile: {
       A: { ch: 'D|A/C#|Bm|G|D|A|G|A', m: 'A4 d2 e2|e6 A2|d4 f2 a2|g6 z2|f4 e2 d2|e4 c2 A2|B4 d2 g2|e6 z2' },
       B: { ch: 'G|A|F#m|Bm|G|A|D|D7', m: 'b6 a2|a4 e2 c2|a6 f2|f4 d2 B2|g4 b2 g2|e4 a2 c2|d8|z8' },
@@ -186,7 +186,7 @@ Snd.songs = {
     form: 'C.schweb A.wind B.gross C.floete A.schweb B.wind A.gross B.gross' },
 
   // Verfolgung im Siebenachteltakt
-  fallhatz: { bpm: 170, takt: 14, k: 0, dreh: 2, laut: 0.80,
+  fallhatz: { bpm: 170, takt: 14, k: 0, dreh: 2, laut: 0.78,
     teile: {
       A: { ch: 'Am|Am|F|E7|Am|Dm|E7|Am', m: 'A2 B2 c e2|a2 ^g2 e c2|f2 e2 c A2|B2 ^G2 E3|A2 B2 c e2|f2 a2 f d2|e2 d2 B ^G2|A4 z3' },
       B: { ch: 'Dm|Am|Bm7b5|E7|Dm|Am|F|E7', m: 'd4 f a2|e4 c A2|d2 f2 a f2|e2 ^g2 b2z|a4 f d2|c4 e a2|a2 c2 f a2|^g4 e3' } },
@@ -197,7 +197,7 @@ Snd.songs = {
     form: 'A.jagd A.geige B.blech A.jagd B.geige A.blech' },
 
   // Ragtime im Archiv, die Schreibmaschine klappert mit
-  loesch: { bpm: 92, k: -1, dreh: 2, laut: 1.05,
+  loesch: { bpm: 92, k: -1, dreh: 2, laut: 0.98,
     teile: {
       A: { ch: 'F|D7|G7|C7|F|D7|G7 C7|F', m: 'A/c/z/A/c2 f2 c2|A/d/z/A/d2 ^f2 d2|=B/d/z/=B/d2 g2 f2|e2 c2 z4|A/c/z/A/c2 a2 f2|^f2 d/e/^f a2 z2|g2 d=B e/d/c B2|A2 F2 z4' },
       B: { ch: 'Bb|Bdim7|F/C|D7|G7|C7|F|F7', m: 'd2 z/B/d f2 d2|=B2 z/^G/=B d2 f2|c2 z/A/c f2 a2|^f2 z/d/f a2 z2|g2 z/=B/d f2 d2|e2 z/c/e g2 e2|f3 c A2 F2|z2 A2 c2 _e2' },
@@ -210,7 +210,7 @@ Snd.songs = {
     form: 'A.klavier A.band B.klavier C.leise A.kapelle B.band C.klavier A.leise B.kapelle' },
 
   // Rumba flamenca: die Flut steigt
-  flut: { bpm: 126, k: 0, dreh: 1, laut: 0.65,
+  flut: { bpm: 126, k: 0, dreh: 1, laut: 0.74,
     teile: {
       I: { ch: 'Am|G|F|E' },
       A: { ch: 'Am|G|F|E|Am|G|F|E', m: 'e3 d c2 e2|d3 c B2 d2|c3 B A2 c2|B2 ^G2 E4|a3 g e2 a2|g3 f d2 g2|f3 e c2 f2|e2 ^g2 b2 z2' },
@@ -225,7 +225,7 @@ Snd.songs = {
     form: 'I.ein A.gitarre A.geige B.fest C.welle I.ein B.gitarre A.fest C.geige B.fest' },
 
   // New-Orleans-Kapelle für schwere Tiere
-  heim: { bpm: 96, k: -2, sw16: .28, dreh: 2, laut: 0.94,
+  heim: { bpm: 96, k: -2, sw16: .28, dreh: 2, laut: 0.85,
     teile: {
       A: { ch: 'Bb|Bb|Eb|Bb|Bb|G7|C7 F7|Bb', m: 'B,2 D2 F3 D|G2 F2 D4|E2 G2 B3 G|F6 z2|B,2 D2 F3 D|G2 =B2 d4|c2 =E2 F2 A2|B4 z4' },
       B: { ch: 'Eb|Edim7|Bb/F|G7|C7|F7|Bb|Bb7', m: 'G3 B e2 B2|G3 B ^c4|d2 BF D2 F2|=B4 G4|c3 _B G2 =E2|F3 A c2 e2|d2 B2 F2 D2|z2 F2 _A2 B2' },
@@ -239,7 +239,7 @@ Snd.songs = {
     form: 'A.tapsen A.kapelle B.klari C.brumm A.parade B.kapelle C.klari A.tapsen B.parade' },
 
   // Breakbeat und Agentenbass auf der Flucht
-  flucht: { bpm: 164, k: -4, dreh: 2, laut: 0.79,
+  flucht: { bpm: 164, k: -4, dreh: 2, laut: 0.81,
     teile: {
       I: { ch: 'Fm|Fm|Db|C7' },
       A: { ch: 'Fm|Fm|Db|C7|Fm|Fm|Bbm|C7', m: 'z2 F2 A2 c2|=B2 c4 z2|z2 F2 A2 d2|c2 =B2 c2 z2|z2 F2 A2 c2|f4 e2 c2|d2 f2 b2 a2|g4 =e4' },
@@ -253,7 +253,7 @@ Snd.songs = {
     form: 'I.ein A.surf B.blech C.schleich A.surf I.ein B.surf C.blech A.blech' },
 
   // Entspannter Lo-Fi-Beat zum Nachdenken
-  cloud: { bpm: 82, k: 3, sw16: .24, dreh: -2, laut: 1.32,
+  cloud: { bpm: 82, k: 3, sw16: .24, dreh: -2, laut: 1.29,
     teile: {
       A: { ch: 'Dmaj9|C#m7|Bm9|E7sus4|Dmaj9|C#m7|Bm7 E7|Amaj9', m: 'z2 F2 A2 c2|B2 G2 E4|z2 D2 F2 A2|B6 z2|z2 F2 A2 e2|c2 B2 G4|A2 F2 G2 B2|c6 z2' },
       B: { ch: 'F#m9|F#m9|Bm7|E9|C#m7|F#m7|Bm7|E7', m: 'e3 c A2 c2|e4 z4|d3 B A2 F2|G4 z4|e2 g2 f2 e2|c4 A4|B2 d2 f2 a2|g4 z4' },
@@ -267,7 +267,7 @@ Snd.songs = {
     form: 'C.beat A.gitarre B.vibes C.nacht A.floete B.gitarre C.beat A.vibes' },
 
   // Schneller Saiten-Swing: der Postbote hat es eilig
-  post: { bpm: 176, k: -2, sw: .28, dreh: 2, laut: 0.64,
+  post: { bpm: 176, k: -2, sw: .28, dreh: 2, laut: 0.73,
     teile: {
       A: { ch: 'Bb6|Bb6|C7|C7|Cm7|F7|Bb6|F7', m: 'z F GB d2 B2|d2 cB G4|z G Bc =e2 c2|=e2 dc G4|z G ce g2 e2|f2 ec A4|d3 B G2 F2|z8' },
       B: { ch: 'Eb|Edim7|Bb6|G7|C7|F7|Bb6|Bb7', m: 'g2 ge B2 e2|g2 ge ^c2 e2|f2 fd B2 d2|f3 d =B2 G2|=e2 c2 g2 e2|_e2 c2 a2 f2|b4 f2 d2|B2 z2 z4' },
@@ -309,7 +309,7 @@ Snd.songs = {
     form: 'I.stille A.fahrt B.theremin C.stille A.stern B.fahrt I.stille A.theremin C.stille B.stern' },
 
   // Tango: ein Angebot, das man ablehnen kann
-  basar: { bpm: 116, k: -1, dreh: 2, laut: 0.97,
+  basar: { bpm: 116, k: -1, dreh: 2, laut: 0.94,
     teile: {
       A: { ch: 'Dm|Dm|A7|A7|A7|A7|Dm|Dm', m: 'A2 d2 f2 ed|a4 f4|z e g2 _b2 ag|e6 z2|z ^c e2 g2 fe|_b4 a2 g2|f2 ed A2 d2|f4 z4' },
       B: { ch: 'Gm|Dm|A7|Dm|Gm|Dm|E7|A7', m: 'd3 g b2 a2|a3 f d4|e3 g ^c2 e2|f6 z2|b3 a g2 d2|f3 e d2 A2|^g3 e =B2 d2|^c4 z4' },
@@ -323,7 +323,7 @@ Snd.songs = {
     form: 'A.ein A.bando B.geige C.dur A.geige B.bando C.bando A.alle B.alle' },
 
   // Funk für den Tresorknacker
-  tresor: { bpm: 104, k: -2, sw16: .12, dreh: -2, laut: 1.00,
+  tresor: { bpm: 104, k: -2, sw16: .12, dreh: -2, laut: 1.03,
     teile: {
       I: { ch: 'Gm7|Gm7|C9|D7' },
       A: { ch: 'Gm7|Gm7|C9|C9|Gm7|Gm7|Eb7|D7', m: 'G2 z B d2 z2|c/^c/d- d2 B2 z2|G2 z B =e2 z2|d2 c2 z4|G2 z B d2 z2|f/^f/g- g2 d2 z2|_d2 B2 G2 E2|^F2 A2 c2 z2' },
@@ -338,7 +338,7 @@ Snd.songs = {
     form: 'I.schleich A.funk B.blech C.leise A.floete I.schleich B.funk C.leise A.blech B.floete' },
 
   // Rock mit Faxgeräusch
-  fax: { bpm: 140, k: 1, dreh: 2, laut: 0.76,
+  fax: { bpm: 140, k: 1, dreh: 2, laut: 0.77,
     teile: {
       I: { ch: 'E5|E5|F5|E5' },
       A: { ch: 'E5|E5|F5|E5|E5|G5|F5|B7', m: 'E2 E=F G2 E2|B2 AG E4|=F2 FG A2 F2|G2 =F2 E4|E2 E=F G2 B2|d2 cB G4|c2 A2 =F2 =F2|B4 ^d4' },
