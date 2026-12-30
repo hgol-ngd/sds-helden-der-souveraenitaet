@@ -1,4 +1,4 @@
-// Die 25 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
+// Die 26 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
 // teile: ch Akkorde je Takt, m Melodie, n zweite Stimme (Notenschrift siehe js/musik.js). satz: l Melodie-Klang (~ zweite Stimme darunter, + Oktave höher, _ tiefer, & zusammen),
 // n Klang der zweiten Stimme, b Bass, c Begleitung [Klang, Muster, Stärke], d Schlagwerk, f Wirbel am Teilende, cr Becken am Teilanfang. form: Teil.Satz, Teil.Satz ...
 // takt: Sechzehntel je Takt (16 = 4/4, 12 = 3/4 oder 6/8, 14 = 7/8, 20 = 5/4). sw, sw16: Swing. dreh: Halbtöne, um die jeder zweite Durchlauf versetzt ist.
@@ -171,6 +171,21 @@ Snd.songs = {
       halb: { l: 'warm', b: ['ebass', '1-------1---5---'], c: [['surf', '0.1.2.1.3.1.2.1.', .22], ['orgel', 'x---------------', .22]], d: 'k:x.....x......... s:........x....... y:x...x...x...x...', f: 'tom' },
       klar: { l: 'orgel', b: ['ebass', '1.1.1.1.5.5.8.a.'], c: [['stahl', '....X.......X.u.', .5]], d: 'K:x...x...x...x... c:....x.......x... t:x.x.x.x.x.x.x.x.', f: 'snare' } },
     form: 'A.ein A.surf B.orgel A.klar C.halb B.surf A.orgel C.halb B.klar A.surf' },
+
+  // Schneller Rockabilly fürs Buggy-Rennen: Slap-Bass, Twang-Gitarre und Honky-Tonk-Klavier
+  buggy: { bpm: 184, k: 3, dreh: 3, laut: 1,
+    teile: {
+      I: { ch: 'A|A|D7|E7' },
+      A: { ch: 'A|A|D7|A|E7|D7|A|E7', m: 'A2 cA e2 cA|f2 ec A4|d2 fd a2 fd|e6 z2|e2 gf e2 dB|d2 fe d2 B2|A2 cB A2 E2|e4 z4' },
+      B: { ch: 'D|D|A|A|D|D|E7|E7', m: 'f2 a2 a2 fd|f2 a2 b2 a2|e2 a2 a2 ec|e6 z2|f2 a2 b2 af|d2 f2 a2 f2|g2 b2 b2 ge|b4 e4', n: 'd4 d4|d4 f4|c4 c4|A6 z2|d4 d4|A4 d4|B4 B4|g4 B4' },
+      C: { ch: 'F#m|F#m|D|A|Bm|Bm|E7|E7', m: 'f4 c4|f2 ga g2 f2|a4 f4|e6 z2|d4 f4|b2 af d2 B2|e2 g2 b2 g2|e4 z4' } },
+    satz: {
+      ein: { b: ['kbass', '1...5...1...5.a.'], c: [['stahl', '....x.......x.u.', .5]], d: 's:o.x.o.x.o.x.o.xo k:x.......x.......' },
+      twang: { l: 'surf', b: ['kbass', '1.1.5.5.1.1.5.a.'], c: [['stahl', '....x.......x.u.', .5]], d: 'k:x.......x....... s:..o.x..o..o.x..o y:x...x.x.x...x.x.', f: 'snare', cr: 1 },
+      honky: { l: 'honky', b: ['kbass', '1.1.3.3.5.5.6.a.'], c: [['stahl', '....x.......x...', .45], ['orgel', 'x.......x.......', .16]], d: 'k:x.......x....... c:....x.......x... y:x...x.x.x...x.x.', f: 'klatsch' },
+      satt: { l: 'surf&sax_', n: 'sax_', b: ['kbass', '1.1.3.3.5.5.6.a.|1.1.8.8.6.6.5.a.'], c: [['honky', '..x...x...x...x.', .35], ['stahl', '....x.......x...', .45]], d: 'k:x..x....x.x..... s:....x..o....x.oo y:x...x.x.x...x.x.', f: 'tom', cr: 1 },
+      halt: { l: 'surf_', b: ['kbass', '1-------5-------'], c: [['orgel', 'x---------------', .2], ['daempf', '0.2.3.2.4.2.3.2.', .35]], d: 'k:x.......x....... r:....x.......x... m:x.x.x.x.x.x.x.x.', f: 'tom' } },
+    form: 'I.ein A.twang A.honky B.satt C.halt A.satt B.honky A.twang C.satt B.satt' },
 
   // Weite Filmmusik im freien Fall
   fall: { bpm: 96, k: 2, dreh: 3, laut: 1,
