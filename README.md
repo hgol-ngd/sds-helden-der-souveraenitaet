@@ -2,7 +2,7 @@
 
 Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwirtschaft.
 
-**[Jetzt spielen](https://hgol-ngd.github.io/sds-helden-der-souveraenitaet/)**, ohne Anmeldung und ohne Installation.
+**[Jetzt spielen](https://hgol-ngd.github.io/sds-helden-der-souveraenitaet/)**, ohne Anmeldung und ohne Installation. In der Testphase fragt das Spiel beim ersten Start nach einem Passwort.
 
 ![Startseite mit Dave und Maria](thumb.png)
 
