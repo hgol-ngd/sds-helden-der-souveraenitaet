@@ -21,6 +21,6 @@ function neueWelt(L) { LEVELS.push(L); return L; }
 function schild(c, k, x, y, b = 180, h = b * .46) {
   const im = k === 'finsoz' ? LOGO : PARTNER[k].img; c.save(); c.translate(x, y); c.beginPath(); c.roundRect(-b / 2, -h / 2, b, h, Math.min(12, h * .16)); inkPath(c, '#fff', Math.max(2.4, b / 60)); logoIn(c, im, 0, 0, b * .86, h * .74); c.restore();
 }
-const ORDNUNG = ['klick', 'camp', 'wolke', 'haus', 'trampolin', 'suche', 'tauch', 'fluss', 'box', 'skate', 'fall', 'loesch', 'flut', 'heim', 'flucht', 'cloud', 'post', 'luft', 'raum', 'basar', 'tresor', 'fax', 'krake'];
+const ORDNUNG = ['klick', 'haus', 'wolke', 'trampolin', 'suche', 'tauch', 'fluss', 'box', 'skate', 'fall', 'loesch', 'flut', 'heim', 'flucht', 'cloud', 'post', 'camp', 'luft', 'raum', 'basar', 'tresor', 'fax', 'krake'];
 const ordneWelten = () => LEVELS.sort((a, b) => ORDNUNG.indexOf(a.id) - ORDNUNG.indexOf(b.id));
 const ZIEL = { raum: 'Satellit im eigenen Orbit', trampolin: 'Alle fünf Glocken geläutet', fall: 'Sicher gelandet', fluss: 'Eigenen Steg erreicht', basar: 'Alle fünf Angebote abgelehnt' }; // erster Stern

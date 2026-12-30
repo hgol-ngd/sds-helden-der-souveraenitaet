@@ -10,6 +10,12 @@ Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwir
 
 Mit Dave oder Maria geht es durch 23 Level: Cookies zerbröseln, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
 
+## Konferenz-Battle
+
+Drei Runden zu je höchstens 100 Sekunden (Klickwiese, Luftpost, Datenkrake), immer im leichten Modus. Die Bestenliste liegt nur im Browser des Geräts.
+
+Für den Messestand die Adresse mit `#battle` öffnen: https://hgol-ngd.github.io/sds-helden-der-souveraenitaet/#battle. Dann startet das Spiel direkt im Battle und kehrt nach 45 Sekunden ohne Eingabe dorthin zurück (auf der Ergebnisseite nach 90 Sekunden).
+
 ## Steuerung
 
 | Aktion | Tastatur | Handy |
@@ -23,7 +29,7 @@ Mit Dave oder Maria geht es durch 23 Level: Cookies zerbröseln, auf einer Raket
 
 ## Daten
 
-Spielstand, Figur und Highscoreliste bleiben im Browser der spielenden Person. Das Spiel lädt nichts von fremden Servern nach, auch die Schriften liegen in diesem Repository. Ausgeliefert wird die Seite von GitHub Pages. Der ausführliche Datenschutzhinweis steht im Spiel auf der Startseite.
+Spielstand, Figur, Wissensheft und Bestenlisten bleiben im Browser der spielenden Person, zentral wird nichts gespeichert. Die Urkunde entsteht als PDF ebenfalls im Browser. Das Spiel lädt nichts von fremden Servern nach, auch die Schriften liegen in diesem Repository. Ausgeliefert wird die Seite von GitHub Pages. Der ausführliche Datenschutzhinweis steht im Spiel auf der Startseite.
 
 ## Lokal starten
 
