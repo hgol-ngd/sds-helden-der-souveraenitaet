@@ -8,7 +8,7 @@ Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwir
 
 ## Das Spiel
 
-Mit Dave oder Maria geht es durch 25 Level: Cookies zerbröseln, im Buggy fünf Etappen fahren, Kosten ins Budget puzzeln, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
+Mit Dave oder Maria geht es durch 26 Level: Cookies zerbröseln, im Buggy fünf Etappen fahren, Kosten ins Budget puzzeln, mit dem Wohnwagen den Campingplatz einzäunen, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
 
 ## Konferenz-Battle
 

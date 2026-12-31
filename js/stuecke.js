@@ -1,4 +1,4 @@
-// Die 27 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
+// Die 28 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
 // teile: ch Akkorde je Takt, m Melodie, n zweite Stimme (Notenschrift siehe js/musik.js). satz: l Melodie-Klang (~ zweite Stimme darunter, + Oktave höher, _ tiefer, & zusammen),
 // n Klang der zweiten Stimme, b Bass, c Begleitung [Klang, Muster, Stärke], d Schlagwerk, f Wirbel am Teilende, cr Becken am Teilanfang. form: Teil.Satz, Teil.Satz ...
 // takt: Sechzehntel je Takt (16 = 4/4, 12 = 3/4 oder 6/8, 14 = 7/8, 20 = 5/4). sw, sw16: Swing. dreh: Halbtöne, um die jeder zweite Durchlauf versetzt ist.
@@ -351,6 +351,21 @@ Snd.songs = {
       sanft: { l: 'akkordeon', b: ['cello_', '1-------5-------'], c: [['harfe', '0.2.3.2.4.2.3.2.', .35]], d: 'r:....x.......x... m:x.x.x.x.x.x.x.x.' },
       tanz: { l: 'klarinette&geige', b: ['tuba', '1...5...1...5.a.'], c: [['akkordeon', '..x...x...x...x.', .3], ['honky', '..x...x...x..xx.', .25]], d: 'k:x...x...x...x... s:..x..xx...x..xx. y:x...x...x...x...', f: 'snare', cr: 1 } },
     form: 'I.ein A.klar A.geige B.klar C.sanft B.tanz A.tanz C.geige A.sanft B.geige' },
+
+  // Surf-Gitarre und Bongos: Die Schlange schleicht über den Campingplatz
+  schlange: { bpm: 134, k: -1, dreh: 2, laut: 0.8,
+    teile: {
+      I: { ch: 'Dm|Dm|Eb|Dm' },
+      A: { ch: 'Dm|Dm|Eb|Dm|Gm|Dm|A7|Dm', m: 'd2 a2 gf ef|d4 z2 A2|_e3 f g2 b2|a6 z2|g2 b2 ag fg|f2 a2 d4|^c2 e2 g2 b2|a2 ^c2 d4' },
+      B: { ch: 'Gm|C7|F|Dm|Gm|A7|Dm|A7', m: "b3 a g2 d2|c2 e2 g4|a3 g f2 c2|d6 z2|b2 d2 g2 ba|g2 e2 ^c4|d2 f2 a2 d'2|^c'4 a4" },
+      C: { ch: 'Bb|C|Dm|Dm|Bb|C|A7sus4|A7', m: 'f4 d4|e4 g4|a6 gf|d6 z2|f2 d2 B4|e2 c2 G4|A4 d4|^c6 z2' } },
+    satz: {
+      ein: { b: ['kbass', '1.....5.1...8.5.'], c: [['daempf', '0.2.3.2.4.2.3.2.', .4]], d: 'g:x..x..x.x..x..x. G:......x.......x.' },
+      surf: { l: 'surf', b: ['ebass', '1.1.5.5.8.8.5.a.'], c: [['stahl', '..x...x...x..xx.', .4]], d: 'k:x.....x.x....... s:....x..x....x... y:x...x...x...x...', f: 'tom', cr: 1 },
+      schleich: { l: 'klarinette', b: ['kbass', '1.....5.1...8.5.'], c: [['marimba', '0.2.3.2.4.2.3.2.', .4]], d: 'g:x..x..x.x..x..x. G:......x.......x. m:x.x.x.x.x.x.x.x.', f: 'conga' },
+      weit: { l: 'floete', b: ['kbass', '1-------5-----a.'], c: [['nylon', '0.2.4.3.5.3.4.2.', .42], ['streicher', 'x---------------', .22]], d: 'g:x.....x.x.....x. m:x.x.x.x.x.x.x.x.', f: 'conga' },
+      alle: { l: 'surf&klarinette', b: ['ebass', '1.1.5.5.8.8.5.a.'], c: [['orgel', '..x...x...x..xx.', .22], ['stahl', '..x...x...x...x.', .38]], d: 'k:x..x..x.x..x.... s:....x..x....x..o t:x.x.x.x.x.x.x.x.', f: 'tom', cr: 1 } },
+    form: 'I.ein A.schleich A.surf B.surf C.weit A.schleich B.alle C.weit A.alle B.schleich' },
 
   // Funk für den Tresorknacker
   tresor: { bpm: 104, k: -2, sw16: .12, dreh: -2, laut: 1.03,

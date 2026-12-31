@@ -2,7 +2,7 @@
 const Hoch = {
   lok: [], docs: [], db: null, uid: null, owner: false, darf: false, frisch: false, stumm: '', melden() {}, figur: f => f, max: 60,
   zahl: v => typeof v === 'number' ? Math.round(v) || 0 : 0,
-  putz(l) { return (Array.isArray(l) ? l : []).map(e => ({ n: (typeof e?.n === 'string' ? e.n : '').replace(/\s+/g, ' ').trim().slice(0, 14), p: this.zahl(e?.p), s: this.zahl(e?.s), t: this.zahl(e?.t), ...(e?.f && typeof e.f === 'object' ? { f: this.figur(e.f) } : {}) })).filter(e => e.n && e.p > 0 && e.p <= 99999 && e.s >= 0 && e.s <= 120).slice(0, this.max); },
+  putz(l) { return (Array.isArray(l) ? l : []).map(e => ({ n: (typeof e?.n === 'string' ? e.n : '').replace(/\s+/g, ' ').trim().slice(0, 14), p: this.zahl(e?.p), s: this.zahl(e?.s), t: this.zahl(e?.t), ...(e?.f && typeof e.f === 'object' ? { f: this.figur(e.f) } : {}) })).filter(e => e.n && e.p > 0 && e.p <= 99999 && e.s >= 0 && e.s <= 200).slice(0, this.max); },
   dazu(l, e) { const alt = l.find(q => q.n.toLowerCase() === e.n.toLowerCase()); if (alt && (alt.p > e.p || alt.p === e.p && JSON.stringify(alt.f) === JSON.stringify(e.f))) return l; return [e, ...l.filter(q => q !== alt)].sort((a, b) => b.p - a.p).slice(0, this.max); },
   lies() { try { this.lok = this.putz(JSON.parse(localStorage.getItem('dave.high'))); } catch { /* privat */ } },
   merk() { try { localStorage.setItem('dave.high', JSON.stringify(this.lok)); } catch { /* privat */ } },
