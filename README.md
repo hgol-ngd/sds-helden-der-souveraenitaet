@@ -8,7 +8,7 @@ Ein Jump-and-Run für den Browser über digitale Souveränität in der Sozialwir
 
 ## Das Spiel
 
-Mit Dave oder Maria geht es durch 25 Level: Cookies zerbröseln, im Buggy fünf Etappen fahren, Kosten ins Budget puzzeln, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
+Mit Dave oder Maria geht es durch 26 Level: Cookies zerbröseln, am Souveränitäts-Flipper die Datenkugel hochschießen, im Buggy fünf Etappen fahren, Kosten ins Budget puzzeln, auf einer Rakete durchs All fliegen, einen Fluss hinunterpaddeln, Klientendaten bergen, Akten richtig löschen, zwischen Private Cloud und SaaS abwägen, IT-Dinos zähmen und am Ende die Datenkrake besiegen.
 
 ## Konferenz-Battle
 
@@ -24,6 +24,9 @@ Für den Messestand die Adresse mit `#battle` öffnen: https://hgol-ngd.github.i
 | Springen, in der Luft gleiten | Leertaste | Sprung oder Joystick nach oben |
 | Schlagen | X oder J | Schlag |
 | Ducken, in der Luft stampfen | Pfeil runter | Joystick nach unten |
+| Flipper links | Pfeil links, A oder F | linke Bildhälfte |
+| Flipper rechts | Pfeil rechts, D oder J | rechte Bildhälfte |
+| Kugel abschießen | Leertaste halten und loslassen | irgendwo halten und loslassen |
 | Pause | Esc oder P | Pause |
 | Ton an oder aus | M | Knopf im Menü |
 
