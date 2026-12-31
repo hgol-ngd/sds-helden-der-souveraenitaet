@@ -38,7 +38,7 @@ const BUCHST = [['O', 30, 326], ['F', 30, 368], ['F', 30, 410], ['E', 498, 346],
 const MONSTER = [{ x: 200, y: 238, n: 'ABO', col: '#e8439a' }, { x: 328, y: 238, n: 'SPION', col: '#8a4be0' }, { x: 264, y: 320, n: 'LOCK-IN', col: '#e5433d' }], MR = 28;
 const KAEFIG = [[128, 190], [400, 190], [264, 408]], KR = 20, SERVER = [264, 408], BUCHSTABEN = [[46, 215], [264, 66], [482, 215]];
 const SPUR = [201, 264, 327], FL = 80, RUHE = .5, HOCH = -.54;
-const PUNKTE_B = [[132, 330], [120, 372], [122, 414], [140, 452], [166, 486], [198, 512], [46, 270], [46, 160], [100, 116], [201, 60]]; // Datenbits, rechts gespiegelt
+const PUNKTE_B = [[132, 330], [120, 372], [122, 414], [140, 452], [166, 486], [204, 556], [46, 270], [46, 160], [100, 116], [201, 60]]; // Datenbits, rechts gespiegelt
 const BITS = [...PUNKTE_B, ...PUNKTE_B.map(([x, y]) => [sp(x), y])];
 
 // ---------- Level ----------
@@ -204,6 +204,10 @@ function front(G) { // Flipperarme und Kugel vor Dave
   const { c, t } = G, T = G.w.fp, k = T.k; c.translate(T.x, T.y); c.scale(T.s, T.s);
   for (const F of T.fl) { c.save(); c.translate(F.x, F.y); c.scale(F.s, 1); c.rotate(F.w); c.beginPath(); c.arc(0, 0, 10, Math.PI / 2, -Math.PI / 2); c.lineTo(FL, -6); c.arc(FL, 0, 6, -Math.PI / 2, Math.PI / 2); c.closePath(); inkPath(c, F.an ? '#fff3a8' : '#ffcb2e', 3.4); c.strokeStyle = '#e5433d'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, 0); c.lineTo(FL - 6, 0); c.stroke(); c.beginPath(); c.arc(0, 0, 4.5, 0, 7); inkPath(c, '#fff', 2); c.restore(); }
   for (const f of T.flieg || []) { c.globalAlpha = Math.min(1, (1.6 - f.t) * 2); drawPenguin(c, f.x, f.y + 16 - f.t * 90, .6, t); c.globalAlpha = 1; }
+  if (k.bahn && k.y > 762 && !G.P.dead) { // Steuerung steht direkt am Tisch, bis die Kugel fliegt
+    kiste(c, MITTE - 98, 572, 196, 58, 12, '#fff', 3.4); txt(c, G.touch ? 'Halten und' : 'Leertaste halten', MITTE, 597, 20, INK, null); txt(c, G.touch ? 'loslassen: Schuss!' : 'und loslassen!', MITTE, 620, 20, '#c2185b', null);
+    if (!G.touch) for (const [x, q] of [[104, ['←', 'A', 'F']], [sp(104), ['→', 'D', 'J']]]) q.forEach((s, i) => { kiste(c, x + (i - 1) * 29 - 13, 716, 26, 26, 6, '#fff3a8', 2.6); txt(c, s, x + (i - 1) * 29, 735, 17, INK, null); });
+  }
   if (k.weg) return; const z = k.drin ? Math.max(0, 1 - k.drin * 2.4) : 1, x = k.drin ? k.x + (SERVER[0] - k.x) * (1 - z) : k.x, y = k.drin ? k.y + (SERVER[1] - k.y) * (1 - z) : k.y; if (!z) return;
   if (!k.bahn && !G.calm) T.schweif.forEach(([a, b], i) => { c.globalAlpha = i / 50; c.fillStyle = '#9ff0ff'; c.beginPath(); c.arc(a, b, R * i / 14, 0, 7); c.fill(); }); c.globalAlpha = 1;
   const r = R * z; c.fillStyle = 'rgba(0,0,20,.4)'; c.beginPath(); c.arc(x + 2, y + 4, r, 0, 7); c.fill(); const g = c.createRadialGradient(x - r * .4, y - r * .5, 1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#7fe8ff'); g.addColorStop(1, '#1478c8'); c.beginPath(); c.arc(x, y, r, 0, 7); inkPath(c, g, 2.6); c.save(); c.translate(x, y); c.rotate(k.rot); txt(c, '01', 0, 4, 10.5 * z, '#073a78', null); c.restore();
