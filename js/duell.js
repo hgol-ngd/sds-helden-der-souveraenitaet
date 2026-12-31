@@ -23,7 +23,7 @@ const Duell = {
   rundeEnde(geschafft) {
     const p = this.jetzt(), id = this.LV[this.nr]; this.runden.push({ id, p, t: this.ZEIT - this.rest, geschafft }); this.summe += p; this.nr++;
     if (this.nr >= this.LV.length) return this.ende(); const L = LEVELS.find(l => l.id === this.LV[this.nr]), $ = i => document.getElementById(i), z = this.ziel(this.summe);
-    $('zt').textContent = geschafft ? 'Runde geschafft!' : 'Zeit um!'; $('zp').textContent = `+${zahlDe(p)} Punkte`; $('zw').textContent = `${zahlDe(this.summe)} Punkte insgesamt. ${z ? `${z.e.n} auf Platz ${z.platz} hat ${zahlDe(z.e.p)}.` : 'Damit liegst du vorn!'}`; $('zn').textContent = `Runde ${this.nr + 1} von ${this.LV.length}: ${L.name}. ${this.HINWEIS[L.id]}`; this.spiel.setMode('zwischen');
+    $('zt').textContent = geschafft ? 'Runde geschafft!' : 'Zeit um!'; $('zp').textContent = `+${zahlDe(p)} Punkte`; $('zw').textContent = `${zahlDe(this.summe)} Punkte insgesamt. ${z ? `${z.e.n} auf Platz ${z.platz} hat ${zahlDe(z.e.p)}.` : 'Damit liegst du vorn!'}`; $('zn').textContent = `Runde ${this.nr + 1} von ${this.LV.length}, ${lvName(L)}. ${this.HINWEIS[L.id]}`; this.spiel.setMode('zwischen');
     const b = $('zweiter'); b.disabled = true; clearTimeout(this.frei); this.frei = setTimeout(() => { b.disabled = false; if (this.spiel.s.mode === 'zwischen') b.focus({ preventScroll: true }); }, 700); // kurz gesperrt, damit niemand versehentlich weiterdrückt
   },
   HINWEIS: { klick: 'Lauf nach rechts und sammle Bits.', luft: 'Weich aus, sammle Bits und schieß Spam ab.', krake: 'Schlag auf die Fangarme, wenn sie feststecken.' },

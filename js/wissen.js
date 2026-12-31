@@ -70,13 +70,13 @@ const TIPPS = {
   'tresor:1': ['sicher', 'Leg einen Ersatzschlüssel sicher ab und regle, wer ihn holen darf.']
 };
 const Heft = {
-  alle() { return this.liste ||= LEVELS.flatMap((l, i) => l.make && !l.boss ? loadLevel(i).cages.map((g, j) => { const k = `${l.id}:${j}`, m = g.txt.indexOf(': '); return { k, lv: l.name, titel: g.txt.slice(0, m), satz: g.txt.slice(m + 2), thema: TIPPS[k]?.[0] || 'mensch', tipp: TIPPS[k]?.[1] || '' }; }) : []); },
+  alle() { return this.liste ||= LEVELS.flatMap((l, i) => l.make && !l.boss ? loadLevel(i).cages.map((g, j) => { const k = `${l.id}:${j}`, m = g.txt.indexOf(': '); return { k, lv: lvName(l), titel: g.txt.slice(0, m), satz: g.txt.slice(m + 2), thema: TIPPS[k]?.[0] || 'mensch', tipp: TIPPS[k]?.[1] || '' }; }) : []); },
   zeig(habe) { // füllt die Seite; habe = gespeicherte Schlüssel
     const L = this.alle(), n = L.filter(q => habe[q.k]).length, neu = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
     document.getElementById('wn').textContent = `${n} von ${L.length} Merksätzen`;
     document.getElementById('wl').replaceChildren(...Object.entries(THEMEN).map(([t, T]) => {
       const S = L.filter(q => q.thema === t), box = neu('section', '', 'karte breit thema'), ul = neu('ul'), a = neu('a', T.l[0]); box.append(neu('h3', `${T.n} (${S.filter(q => habe[q.k]).length} von ${S.length})`));
-      for (const q of S.sort((x, y) => !!habe[y.k] - !!habe[x.k])) { const li = neu('li', '', habe[q.k] ? 'ok' : ''); if (habe[q.k]) { const p = neu('p', '', 'tipp'); p.append(neu('b', 'Praxistipp: '), q.tipp); li.append(neu('h4', q.titel), neu('p', q.satz), p); } else li.append(neu('h4', 'Noch nicht gefunden'), neu('p', `Befreie die Pinguine im Level „${q.lv}“.`)); ul.append(li); }
+      for (const q of S.sort((x, y) => !!habe[y.k] - !!habe[x.k])) { const li = neu('li', '', habe[q.k] ? 'ok' : ''); if (habe[q.k]) { const p = neu('p', '', 'tipp'); p.append(neu('b', 'Praxistipp: '), q.tipp); li.append(neu('h4', q.titel), neu('p', q.satz), p); } else li.append(neu('h4', 'Noch nicht gefunden'), neu('p', `Befreie die Pinguine in „${q.lv}“.`)); ul.append(li); }
       a.href = T.l[1]; a.target = '_blank'; a.rel = 'noopener'; const p = neu('p', 'Mehr dazu: ', 'mehr'); p.append(a); box.append(ul, p); return box;
     }));
   }
