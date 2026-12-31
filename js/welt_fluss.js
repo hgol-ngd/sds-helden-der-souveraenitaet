@@ -85,12 +85,11 @@
   function schaum(c, x, y, rx, ry, t, v = 1) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI * (.05 + i * .18) + Math.sin(t * 3 * v + i) * .06; c.moveTo(x + Math.cos(a) * rx, y + Math.sin(a) * ry); c.arc(x + Math.cos(a) * rx * .93, y + Math.sin(a) * ry, 7 + Math.sin(t * 5 + i * 2) * 2, 0, Math.PI); } c.stroke(); }
 
   // ---------- Eingabe: Pfeil hoch lenkt, Leertaste und Sprungknopf hüpfen (beides kommt im Spielkern als "jump" an) ----------
-  let leer = false, hupf = false; const hoch = new Set(), knopf = new Set(), dran = () => { const s = window.DaveGame?.s; return s?.mode === 'play' && s.w?.L.id === 'fluss'; };
+  let leer = false, hupf = false; const hoch = new Set(), dran = () => { const s = window.DaveGame?.s; return s?.mode === 'play' && s.w?.L.id === 'fluss'; };
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space') { leer = true; if (dran()) hupf = true; } if (e.code === 'ArrowUp' || e.code === 'KeyW') hoch.add(e.code); }, true);
   addEventListener('keyup', e => { if (e.code === 'Space') leer = false; hoch.delete(e.code); }, true);
-  addEventListener('blur', () => { leer = false; hoch.clear(); knopf.clear(); });
-  addEventListener('pointerdown', e => { if (e.target.closest?.('#bj')) { knopf.add(e.pointerId); if (dran()) hupf = true; } }, true);
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => knopf.delete(e.pointerId), true);
+  addEventListener('blur', () => { leer = false; hoch.clear(); });
+  addEventListener('sprungknopf', () => { if (dran()) hupf = true; });
 
   let mitPad = false, padA = false, padHoch = false; addEventListener('gamepadconnected', () => mitPad = true); // Gamepad: Stick hoch lenkt, Taste A hüpft
   const gamepad = () => { if (!mitPad) return; let a = false, h = false; try { const g = [...navigator.getGamepads()].find(Boolean); if (g) { a = !!g.buttons[0]?.pressed; h = g.axes[1] < -.35 || !!g.buttons[12]?.pressed; } } catch { /* gesperrt */ } if (a && !padA) hupf = true; padA = a; padHoch = h; };
@@ -203,8 +202,8 @@
   function step(G, dt) {
     const { P, w, inp, press } = G, f = w.fl; f.t += dt; f.stoss = Math.max(0, f.stoss - dt); f.lad = Math.max(0, f.lad - dt); f.dreh = Math.max(0, f.dreh - dt); f.flut += strom(f.x) * dt;
     if (P.won) { const k = Math.min(1, P.won * 1.8); P.x = f.x + (ZIEL + 62 - f.x) * k; P.y = f.y - 14 + (oben(ZIEL) + 34 - f.y + 14) * k - Math.sin(k * Math.PI) * 90; return; }
-    gamepad(); const knall = leer || padA || knopf.size > 0, auf = hoch.size > 0 || padHoch || (knall ? f.hoch : !!inp.jump) && !!inp.jump; f.hoch = auf; let sprung = hupf; hupf = false;
-    if (press.jump && !leer && !padA && !knopf.size) { if (f.t - f.tipp < .27) sprung = true; f.tipp = f.t; } // zweimal schnell nach oben tippen geht auch
+    gamepad(); const knall = leer || padA || G.sprungknopf, auf = hoch.size > 0 || padHoch || (knall ? f.hoch : !!inp.jump) && !!inp.jump; f.hoch = auf; let sprung = hupf; hupf = false;
+    if (press.jump && !leer && !padA && !G.sprungknopf) { if (f.t - f.tipp < .27) sprung = true; f.tipp = f.t; } // zweimal schnell nach oben tippen geht auch
     if (sprung) f.puffer = .14; f.puffer -= dt;
     if (f.dock) { f.dock += dt; const k = glatt(kl(f.dock / 1.7, 0, 1)); f.x = f.dx + (ZIEL - 70 - f.dx) * k; f.y = f.dy + (oben(ZIEL) + 104 - f.dy) * k; f.vx = 60; f.ph += dt * 3; P.x = f.x; P.y = f.y - f.z; f.z = Math.max(0, f.z - 300 * dt); if (k >= 1) G.win(); return; }
     if (f.fall) { // Sprung über den Wasserfall in Zeitlupe

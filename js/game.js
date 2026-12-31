@@ -54,10 +54,21 @@ function joyMove(x, y) {
   if (up && !joy.j) pressJ = 1; joy.j = up ? 1 : 0; const dn = an(joy.d, dy, frei ? .42 : .8); if (dn && !joy.d) pressD = 1; joy.d = dn ? 1 : 0;
 }
 const joyAus = () => Object.assign(joy, { id: null, dx: 0, dy: 0, l: 0, r: 0, j: 0, d: 0, flick: 0 });
+// Knöpfe: Es zählt der nächste Knopf, nicht der genaue Treffer. Nur links neben Schlag, wo der Joystick beginnt, ist der Rand schmal
+const RAND = 80, RAND_JOY = 20, abstand = (b, x, y) => { const r = b.getBoundingClientRect(); return r.width ? Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) - r.width / 2 : 1e9; };
+function tasteBei(x, y) {
+  const h = abstand($('bh'), x, y), j = abstand($('bj'), x, y), r = $('bh').getBoundingClientRect(), eng = joy.id === null && x < r.left + r.width / 2 && x < $('joyfeld').getBoundingClientRect().right;
+  return Math.min(h, j) > (eng ? RAND_JOY : RAND) ? '' : h < j ? 'h' : 'j';
+}
+function druck(id, q) { fingers.set(id, q); if (q === 'j') { pressJ = 1; dispatchEvent(new Event('sprungknopf')); } else pressH = 1; }
 $('pad').addEventListener('pointerdown', e => {
-  e.preventDefault(); Snd.init(); const q = e.target.closest('[data-k]')?.dataset.k; if (q) { fingers.set(e.pointerId, q); if (q === 'j') pressJ = 1; else pressH = 1; } else if (e.target.closest('#joyfeld') && joy.id === null) { const r = $('joyfeld').getBoundingClientRect(); joyAus(); joy.id = e.pointerId; joy.x = clamp(e.clientX, 40, r.right); joy.y = clamp(e.clientY, r.top, innerHeight - 40); joyMove(e.clientX, e.clientY); } padSync();
+  e.preventDefault(); Snd.init(); if (e.isPrimary && e.pointerType === 'touch') { fingers.clear(); joyAus(); } // erster Finger: Reste einer verschluckten Berührung verwerfen
+  const q = tasteBei(e.clientX, e.clientY); if (q) druck(e.pointerId, q); else if (e.target.closest('#joyfeld') && joy.id === null) { const r = $('joyfeld').getBoundingClientRect(); joyAus(); joy.id = e.pointerId; joy.x = clamp(e.clientX, 40, r.right); joy.y = clamp(e.clientY, r.top, innerHeight - 40); joyMove(e.clientX, e.clientY); } padSync();
 });
-addEventListener('pointermove', e => { if (e.pointerId === joy.id) { joyMove(e.clientX, e.clientY); padSync(); } });
+addEventListener('pointermove', e => {
+  if (e.pointerId === joy.id) { joyMove(e.clientX, e.clientY); padSync(); return; }
+  const q = fingers.get(e.pointerId); if (!q || w?.L.mod?.puzzle) return; const n = q === 'j' ? 'h' : 'j'; if (abstand($('b' + n), e.clientX, e.clientY) < -6) { druck(e.pointerId, n); padSync(); } // Daumen rutscht auf den anderen Knopf
+});
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const j = e.pointerId === joy.id; if (j) joyAus(); if (fingers.delete(e.pointerId) || j) padSync(); });
 let padText = ''; function padInfo() { // rechte Knöpfe beschriften, der Sprungknopf nennt in der Luft die Sonderaktion
   if (!touchDev || !w || !P) return; const L = w.L, a = L.fly ? 'Schuss' : boss?.s === 'caught' ? 'Drücken' : 'Schlag', luft = !L.fly && !L.swim && !L.walk && !P.ground && !P.dead && !P.won && !P.pound && P.coy <= 0, b = L.walk ? '' : L.fly || L.swim ? 'Hoch' : !luft ? 'Sprung' : L.skate ? 'Trick' : P.wallT > 0 ? 'Absprung' : 'Schirm', eig = L.mod?.label?.(G_), [A_, B_] = eig || [a, b], t = A_ + '|' + B_; if (t === padText) return; padText = t; $('bh').textContent = A_; $('bj').classList.toggle('da', !!B_); if (B_) $('bj').textContent = B_;
@@ -80,7 +91,7 @@ let toastT; function toast(s, ms = 4200) { const e = $('toast'); e.textContent =
 // ---------- Eigene Welten (js/welt_*.js), Beschreibung in js/welten.js ----------
 let M = {};
 const G_ = {
-  get c() { return c; }, get w() { return w; }, get st() { return st; }, get P() { return P; }, get cam() { return cam; }, get inp() { return inp; }, get VW() { return VW; }, get VH() { return VH; }, get t() { return time; }, get S() { return S; }, get dave() { return dave; }, get touch() { return touchDev; }, get coins() { return coinSprites; }, get calm() { return calm; },
+  get sprungknopf() { return [...fingers.values()].includes('j'); }, get c() { return c; }, get w() { return w; }, get st() { return st; }, get P() { return P; }, get cam() { return cam; }, get inp() { return inp; }, get VW() { return VW; }, get VH() { return VH; }, get t() { return time; }, get S() { return S; }, get dave() { return dave; }, get touch() { return touchDev; }, get coins() { return coinSprites; }, get calm() { return calm; },
   press: { jump: 0, hit: 0, down: 0 }, clamp, appr, burst, dust, word, quake, toast, plus, breakBox, openCage, killFoe,
   hurt(x, was) { if (P.inv > 0 || P.dead || P.won) return false; hurt(x ?? P.x + 1); if (was) toast(was, 3200); return true; }, die: () => die(), win() { if (!P.won && !P.dead) win(); }, fx: n => Snd.fx(n), tone: (...a) => Snd.tone(...a), hudQ: () => hudQ(), hud: () => hud(), stop(n) { stop = n; },
   sichern(x, y) { cp = { x, y, i: cp.i }; }, bubble(b) { bubble = b ? { ...b, txt: T_(b.txt) } : null; }, name: s => T_(s),
