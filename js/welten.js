@@ -24,4 +24,6 @@ function schild(c, k, x, y, b = 180, h = b * .46) {
 }
 const ORDNUNG = ['klick', 'haus', 'wolke', 'trampolin', 'suche', 'tauch', 'fluss', 'box', 'skate', 'fall', 'loesch', 'flut', 'heim', 'flucht', 'cloud', 'post', 'camp', 'buggy', 'luft', 'raum', 'basar', 'budget', 'tresor', 'fax', 'krake'];
 const ordneWelten = () => LEVELS.sort((a, b) => ORDNUNG.indexOf(a.id) - ORDNUNG.indexOf(b.id));
+// Levelnummer = Platz in ORDNUNG, zählt sich also selbst. Levelnamen im Spiel immer hierüber anzeigen, nie L.name allein.
+const lvNr = L => LEVELS.indexOf(L) + 1, lvName = L => `Level ${lvNr(L)}: ${L.name}`, lvKurz = L => `${lvNr(L)}. ${L.name}`; // lvKurz für Listen und Tabellen
 const ZIEL = { raum: 'Satellit im eigenen Orbit', trampolin: 'Alle fünf Glocken geläutet', fall: 'Sicher gelandet', fluss: 'Eigenen Steg erreicht', basar: 'Alle fünf Angebote abgelehnt', buggy: 'Heimathafen erreicht', budget: 'Alle zwölf Monate bezahlt' }; // erster Stern
