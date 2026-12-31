@@ -29,22 +29,23 @@ const scenes = {}, scene = n => scenes[n] ||= makeScene(n);
 // ---------- Eingabe ----------
 const keys = {}, pad = {}, inp = { x: 0, jump: 0, hit: 0, down: 0 }, prev = {}; let pressJ = 0, pressH = 0, pressD = 0;
 const MAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'j', ArrowUp: 'j', KeyW: 'j', KeyX: 'h', KeyJ: 'h', KeyF: 'h', KeyK: 'h', ArrowDown: 'd', KeyS: 'd' };
+const taste = code => w?.L.mod?.tasten?.[code] || MAP[code], tipp = {}; // tipp: Zeitpunkt des letzten Drucks, damit auch ein ganz kurzes Antippen zwischen zwei Bildern zählt
 for (const n of ['keydown', 'pointerdown', 'pointermove']) addEventListener(n, () => { ruheAb = performance.now(); }, true);
 addEventListener('keydown', e => {
   if (e.target.matches?.('input') && !(e.code === 'Escape' && !e.isComposing)) return; if (e.repeat && mode !== 'play' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (e.repeat) return; if (mode === 'play') setMode('pause'); else if (mode === 'pause') resume(); else if (mode === 'dress') $('done').click(); else if (['map', 'high', 'partner', 'daten', 'wissen', 'battle'].includes(mode)) setMode('title'); else if (mode === 'bende') setMode('battle'); return; }
   if (e.code === 'KeyM' && !e.repeat) return mute();
-  const k = MAP[e.code]; if (!k || mode !== 'play') return; e.preventDefault(); touchDev = false; keys[k] = 1; Snd.init();
+  const k = taste(e.code); if (!k || mode !== 'play') return; e.preventDefault(); touchDev = false; keys[k] = 1; if (!e.repeat) tipp[k] = time; Snd.init();
 });
-addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = 0; });
+addEventListener('keyup', e => { const k = taste(e.code); if (k) keys[k] = 0; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; fingers.clear(); joyAus(); padSync(); if (mode === 'play') setMode('pause'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') setMode('pause'); });
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touchDev) { touchDev = true; hud(); } });
 // Touch: links ein Joystick, der unter dem Daumen erscheint, rechts Schlag und Sprung
 const JR = 54, joy = { id: null, x: 0, y: 0, dx: 0, dy: 0, l: 0, r: 0, j: 0, d: 0, flick: 0, ext: 0 }, fingers = new Map();
 function padSync() {
-  const f = [...fingers.values()]; for (const k of 'lrd') pad[k] = joy[k]; pad.j = joy.j || f.includes('j') ? 1 : 0; pad.h = f.includes('h') ? 1 : 0;
-  $('joy').style.translate = joy.id === null ? '' : `${joy.x}px ${joy.y}px`; $('joy').classList.toggle('frei', joy.id === null); $('knob').style.translate = `${joy.dx}px ${joy.dy}px`; for (const q of $('joy').querySelectorAll('path')) q.classList.toggle('on', !!pad[q.dataset.r]); for (const q of $('pad').querySelectorAll('button')) q.classList.toggle('on', f.includes(q.dataset.k))
+  const f = [...fingers.values()]; for (const k of 'lrd') pad[k] = joy[k] || f.includes(k) ? 1 : 0; pad.j = joy.j || f.includes('j') ? 1 : 0; pad.h = f.includes('h') ? 1 : 0;
+  $('joy').style.translate = joy.id === null ? '' : `${joy.x}px ${joy.y}px`; $('joy').classList.toggle('frei', joy.id === null); $('knob').style.translate = `${joy.dx}px ${joy.dy}px`; for (const q of $('joy').querySelectorAll('path')) q.classList.toggle('on', !!pad[q.dataset.r]); for (const q of $('pad').querySelectorAll('button')) q.classList.toggle('on', f.includes(w?.L.mod?.flipper ? { h: 'l', j: 'r' }[q.dataset.k] : q.dataset.k))
 }
 function joyMove(x, y) {
   let dx = x - joy.x, dy = y - joy.y; const n = Math.hypot(dx, dy); if (n > JR) { const q = 1 - JR / n; joy.x += dx * q; joy.y += dy * q; dx *= 1 - q; dy *= 1 - q; } joy.dx = dx; joy.dy = dy; // Mitte wandert mit, dadurch wirkt jede Umkehr sofort
@@ -63,20 +64,22 @@ function tasteBei(x, y) {
 function druck(id, q) { fingers.set(id, q); if (q === 'j') { pressJ = 1; dispatchEvent(new Event('sprungknopf')); } else pressH = 1; }
 $('pad').addEventListener('pointerdown', e => {
   e.preventDefault(); Snd.init(); if (e.isPrimary && e.pointerType === 'touch') { fingers.clear(); joyAus(); } // erster Finger: Reste einer verschluckten Berührung verwerfen
+  if (w?.L.mod?.flipper) { const k = e.clientX < innerWidth / 2 ? 'l' : 'r'; fingers.set(e.pointerId, k); tipp[k] = time; padSync(); return; } // Flipper: linke Bildhälfte links, rechte Bildhälfte rechts
   const q = tasteBei(e.clientX, e.clientY); if (q) druck(e.pointerId, q); else if (e.target.closest('#joyfeld') && joy.id === null) { const r = $('joyfeld').getBoundingClientRect(); joyAus(); joy.id = e.pointerId; joy.x = clamp(e.clientX, 40, r.right); joy.y = clamp(e.clientY, r.top, innerHeight - 40); joyMove(e.clientX, e.clientY); } padSync();
 });
 addEventListener('pointermove', e => {
   if (e.pointerId === joy.id) { joyMove(e.clientX, e.clientY); padSync(); return; }
-  const q = fingers.get(e.pointerId); if (!q || w?.L.mod?.puzzle) return; const n = q === 'j' ? 'h' : 'j'; if (abstand($('b' + n), e.clientX, e.clientY) < -6) { druck(e.pointerId, n); padSync(); } // Daumen rutscht auf den anderen Knopf
+  const q = fingers.get(e.pointerId); if (!q || w?.L.mod?.puzzle || w?.L.mod?.flipper) return; const n = q === 'j' ? 'h' : 'j'; if (abstand($('b' + n), e.clientX, e.clientY) < -6) { druck(e.pointerId, n); padSync(); } // Daumen rutscht auf den anderen Knopf
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const j = e.pointerId === joy.id; if (j) joyAus(); if (fingers.delete(e.pointerId) || j) padSync(); });
 let padText = ''; function padInfo() { // rechte Knöpfe beschriften, der Sprungknopf nennt in der Luft die Sonderaktion
   if (!touchDev || !w || !P) return; const L = w.L, a = L.fly ? 'Schuss' : boss?.s === 'caught' ? 'Drücken' : 'Schlag', luft = !L.fly && !L.swim && !L.walk && !P.ground && !P.dead && !P.won && !P.pound && P.coy <= 0, b = L.walk ? '' : L.fly || L.swim ? 'Hoch' : !luft ? 'Sprung' : L.skate ? 'Trick' : P.wallT > 0 ? 'Absprung' : 'Schirm', eig = L.mod?.label?.(G_), [A_, B_] = eig || [a, b], t = A_ + '|' + B_; if (t === padText) return; padText = t; $('bh').textContent = A_; $('bj').classList.toggle('da', !!B_); if (B_) $('bj').textContent = B_;
 }
 $('pad').addEventListener('contextmenu', e => e.preventDefault());
+const schulter = { l: 0, r: 0 }; // Gamepad: Schultertasten für den Flipper
 function readInput() {
   padInfo();
-  let gx = 0, gj = 0, gh = 0, gd = 0; try { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (g) { gx = Math.abs(g.axes[0]) > .35 ? Math.sign(g.axes[0]) : (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0); gj = g.buttons[0]?.pressed; gh = g.buttons[2]?.pressed || g.buttons[1]?.pressed; gd = g.axes[1] > .6 || g.buttons[13]?.pressed; } } catch { /* kein Gamepad */ }
+  let gx = 0, gj = 0, gh = 0, gd = 0; schulter.l = schulter.r = 0; try { const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (g) { gx = Math.abs(g.axes[0]) > .35 ? Math.sign(g.axes[0]) : (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0); gj = g.buttons[0]?.pressed; gh = g.buttons[2]?.pressed || g.buttons[1]?.pressed; gd = g.axes[1] > .6 || g.buttons[13]?.pressed; schulter.l = g.buttons[4]?.pressed || g.buttons[6]?.pressed || gx < 0; schulter.r = g.buttons[5]?.pressed || g.buttons[7]?.pressed || gx > 0; } } catch { /* kein Gamepad */ }
   const on = k => keys[k] || pad[k]; inp.x = clamp((on('r') ? 1 : 0) - (on('l') ? 1 : 0) + gx, -1, 1); inp.jump = !!(on('j') || gj); inp.hit = !!(on('h') || gh); inp.down = !!(on('d') || gd);
   if (inp.jump && !prev.jump) pressJ = 1; if (inp.hit && !prev.hit) pressH = 1; if (inp.down && !prev.down) pressD = 1; Object.assign(prev, inp);
 }
@@ -91,7 +94,7 @@ let toastT; function toast(s, ms = 4200) { const e = $('toast'); e.textContent =
 // ---------- Eigene Welten (js/welt_*.js), Beschreibung in js/welten.js ----------
 let M = {};
 const G_ = {
-  get sprungknopf() { return [...fingers.values()].includes('j'); }, get c() { return c; }, get w() { return w; }, get st() { return st; }, get P() { return P; }, get cam() { return cam; }, get inp() { return inp; }, get VW() { return VW; }, get VH() { return VH; }, get t() { return time; }, get S() { return S; }, get dave() { return dave; }, get touch() { return touchDev; }, get coins() { return coinSprites; }, get calm() { return calm; },
+  get sprungknopf() { return [...fingers.values()].includes('j'); }, get c() { return c; }, get w() { return w; }, get st() { return st; }, get P() { return P; }, get cam() { return cam; }, get inp() { return inp; }, halt: k => !!(keys[k] || pad[k] || schulter[k] || time - (tipp[k] ?? -9) < .07), get VW() { return VW; }, get VH() { return VH; }, get t() { return time; }, get S() { return S; }, get dave() { return dave; }, get touch() { return touchDev; }, get coins() { return coinSprites; }, get calm() { return calm; },
   press: { jump: 0, hit: 0, down: 0 }, clamp, appr, burst, dust, word, quake, toast, plus, breakBox, openCage, killFoe,
   hurt(x, was) { if (P.inv > 0 || P.dead || P.won) return false; hurt(x ?? P.x + 1); if (was) toast(was, 3200); return true; }, die: () => die(), win() { if (!P.won && !P.dead) win(); }, fx: n => Snd.fx(n), tone: (...a) => Snd.tone(...a), hudQ: () => hudQ(), hud: () => hud(), stop(n) { stop = n; },
   sichern(x, y) { cp = { x, y, i: cp.i }; }, bubble(b) { bubble = b ? { ...b, txt: T_(b.txt) } : null; }, name: s => T_(s),
@@ -588,7 +591,7 @@ function drawTitle() {
 function hudQ() { const q = w.L.quest || (boss?.k === 'llm' ? llmQuest : null); $('quest').textContent = q && P ? q(w, st, P) : ''; }
 function hudBits() { $('bits').textContent = st.bits; }
 function hud() { document.body.dataset.touch = touchDev ? 1 : 0; if (!st || !w) return; hudBits(); $('hearts').innerHTML = [...Array(P.max).keys()].map(i => `<svg viewBox="0 0 24 22" class="${i < P.hp ? '' : 'off'}"><path d="M12 21C3 14 1 10 1 6.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 11 1.5C23 10 21 14 12 21Z"/></svg>`).join(''); $('hearts').setAttribute('aria-label', P.hp + ' von ' + P.max + ' Leben'); $('sds').innerHTML = w.letters.map((l, i) => `<b class="${st.sds[i] ? 'on' : ''}">${l.ch}</b>`).join(''); $('peng').textContent = st.maxC ? `${st.cages}/${st.maxC} Pinguine` : ''; $('bossbar').hidden = !boss; if (boss) $('bosshp').style.width = boss.hp / boss.max * 100 + '%'; hudQ(); }
-function setMode(m) { mode = m; document.body.dataset.mode = m; document.body.classList.toggle('rennen', !!w?.L.mod?.rennen); document.body.classList.toggle('puzzle', !!w?.L.mod?.puzzle); document.body.classList.toggle('zaun', !!w?.L.mod?.zaun); if (m !== 'play') { fingers.clear(); joyAus(); padSync(); for (const k in keys) keys[k] = 0; } for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.for !== m; const lied = { title: 'titel', daten: 'titel', map: 'karte', high: 'karte', partner: 'karte', wissen: 'karte', battle: 'karte', bende: 'karte' }[m]; if (lied && Snd.track !== lied) Snd.play(lied); if (m === 'title') titleUI(); if (m === 'map') levelList(); if (m === 'high') { if (!$('hname').value) $('hname').value = dave.name; $('hmsg').textContent = ''; highUI(); } if (m === 'partner') partnerUI(); if (m === 'wissen') Heft.zeig(save.wissen); if (m === 'battle') battleUI(); if (m === 'bende') bendeUI(); if (m === 'pause') pauseUI(); document.body.classList.toggle('duell', Duell.an); if (m === 'daten') for (const e of document.querySelectorAll('[data-ort]')) e.hidden = (e.dataset.ort === 'claude') !== !!window.claude?.use; if (m === 'pause') $('hilfe').textContent = w.L.mod?.hilfe?.(touchDev) || (touchDev ? 'Links den Daumen auflegen und ziehen: seitlich laufen, hoch springen, runter ducken oder abtauchen. In der Luft nochmal hoch: Fallschirm. In der Luft runter: stampfen. Rechts: schlagen und springen.' : HILFE); if (m === 'play') { document.activeElement?.blur?.(); pressJ = pressH = pressD = 0; prev.jump = true; } else if (m !== 'dress') document.querySelector(`.screen[data-for=${m}] .main`)?.focus({ preventScroll: true }); }
+function setMode(m) { mode = m; document.body.dataset.mode = m; document.body.classList.toggle('rennen', !!w?.L.mod?.rennen); document.body.classList.toggle('puzzle', !!w?.L.mod?.puzzle); document.body.classList.toggle('zaun', !!w?.L.mod?.zaun); document.body.classList.toggle('flipper', !!w?.L.mod?.flipper); if (m !== 'play') { fingers.clear(); joyAus(); padSync(); for (const k in keys) keys[k] = 0; for (const k in tipp) delete tipp[k]; } for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.for !== m; const lied = { title: 'titel', daten: 'titel', map: 'karte', high: 'karte', partner: 'karte', wissen: 'karte', battle: 'karte', bende: 'karte' }[m]; if (lied && Snd.track !== lied) Snd.play(lied); if (m === 'title') titleUI(); if (m === 'map') levelList(); if (m === 'high') { if (!$('hname').value) $('hname').value = dave.name; $('hmsg').textContent = ''; highUI(); } if (m === 'partner') partnerUI(); if (m === 'wissen') Heft.zeig(save.wissen); if (m === 'battle') battleUI(); if (m === 'bende') bendeUI(); if (m === 'pause') pauseUI(); document.body.classList.toggle('duell', Duell.an); if (m === 'daten') for (const e of document.querySelectorAll('[data-ort]')) e.hidden = (e.dataset.ort === 'claude') !== !!window.claude?.use; if (m === 'pause') $('hilfe').textContent = w.L.mod?.hilfe?.(touchDev) || (touchDev ? 'Links den Daumen auflegen und ziehen: seitlich laufen, hoch springen, runter ducken oder abtauchen. In der Luft nochmal hoch: Fallschirm. In der Luft runter: stampfen. Rechts: schlagen und springen.' : HILFE); if (m === 'play') { document.activeElement?.blur?.(); pressJ = pressH = pressD = 0; prev.jump = true; } else if (m !== 'dress') document.querySelector(`.screen[data-for=${m}] .main`)?.focus({ preventScroll: true }); }
 function resume() { setMode('play'); if (!P.won) Snd.track = w.L.song; }
 function mute() { Snd.init(); const on = Snd.toggle(); document.querySelectorAll('.mute').forEach(b => { b.textContent = on ? 'Ton aus' : 'Ton an'; b.setAttribute('aria-pressed', !on); }); }
 const medalCount = b => b ? Object.values(b.ch).filter(Boolean).length : 0, nextLevel = () => { let i = 0; while (i < LEVELS.length - 1 && (save.best[LEVELS[i].id] || save.skip[LEVELS[i].id]) && isOpen(i + 1)) i++; return save.best[LEVELS[i].id] ? 0 : i; };
@@ -669,13 +672,13 @@ $('build').textContent = `Build ${BUILD.nr} · ${BUILD.zeit.replace(' ', ', ')} 
 $('wissen').onclick = $('wissen2').onclick = $('wissen3').onclick = () => setMode('wissen'); $('wback').onclick = () => setMode('title');
 
 // ---------- Schleife ----------
-let last = 0, acc = 0, slow = 0, seen = 0;
-function sim() { if (st.ruhe) { if (inp.x || inp.jump || inp.hit || inp.down) { st.ruhe = 0; toast(Duell.an ? Duell.HINWEIS[w.L.id] : st.intro, 3600); } else { pressJ = pressH = pressD = 0; return; } } if (stop > 0) { stop -= DT; return; } stepPlayer(DT); stepWorld(DT); }
+let last = 0, acc = 0, slow = 0, seen = 0; const on_ = () => keys.l || keys.r || pad.l || pad.r;
+function sim() { if (st.ruhe) { if (inp.x || inp.jump || inp.hit || inp.down || (w.L.mod?.flipper && 'lrj'.split('').some(G_.halt))) { st.ruhe = 0; toast(Duell.an ? Duell.HINWEIS[w.L.id] : st.intro, 3600); } else { pressJ = pressH = pressD = 0; return; } } if (stop > 0) { stop -= DT; return; } stepPlayer(DT); stepWorld(DT); }
 function frame(now) {
   requestAnimationFrame(frame); const roh = (now - last) / 1000 || 0, dt = Math.min(.05, roh); last = now; if (window.__manual) return;
   if (roh > 0 && roh < .4) { slow += roh; if (++seen === 90) { if (slow / seen > .0215 && quality > .75) { quality = Math.max(.75, Math.min(quality, devicePixelRatio || 1) - .35); resize(); } slow = seen = 0; } } // zu langsam: Auflösung senken
   if (mode !== 'pause' && mode !== 'result') time += dt;
-  if (mode === 'play') { readInput(); if (inp.x || inp.jump || inp.hit || inp.down) ruheAb = now; acc += dt * (einfach() ? .85 : 1); while (acc >= DT && mode === 'play') { sim(); acc -= DT; } if (mode === 'play') Duell.takt(dt); }
+  if (mode === 'play') { readInput(); if (inp.x || inp.jump || inp.hit || inp.down || on_()) ruheAb = now; acc += dt * (einfach() ? .85 : 1); while (acc >= DT && mode === 'play') { sim(); acc -= DT; } if (mode === 'play') Duell.takt(dt); }
   if (Duell.stand && mode !== 'battle' && now - ruheAb > (mode === 'bende' ? Duell.RUHE_ENDE : Duell.RUHE) * 1000) { Duell.raus(); $('bname').value = ''; setMode('battle'); } // Stand-Version: niemand da, bereit für die nächste Person
   render();
 }

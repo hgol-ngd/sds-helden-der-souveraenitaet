@@ -66,6 +66,9 @@ const TIPPS = {
   'budget:0': ['vertrag', 'Trag bei eurem nächsten Kauf neben dem Preis auch ein, wie viele Arbeitsstunden er pro Jahr kostet.'],
   'budget:1': ['vertrag', 'Bitte vor der nächsten Verlängerung schriftlich um eine Obergrenze für Preiserhöhungen.'],
   'budget:2': ['vertrag', 'Schätz grob, was der Umzug eurer wichtigsten Software kosten würde, und nimm die Zahl in die Planung auf.'],
+  'flipper:0': ['sicher', 'Holt diese Woche eine Datei aus der Sicherung zurück und schreibt auf, wie lange es dauert.'],
+  'flipper:1': ['schutz', 'Sammelt im Team, welche Gratisdienste ihr nutzt, und sucht für heikle Daten einen geprüften Ersatz.'],
+  'flipper:2': ['vertrag', 'Frag einen befreundeten Träger oder ein regionales Rechenzentrum, wer den Betrieb übernehmen könnte.'],
   'tresor:0': ['sicher', 'Schalte die Verschlüsselung auf allen Laptops und Diensthandys ein.'],
   'tresor:1': ['sicher', 'Leg einen Ersatzschlüssel sicher ab und regle, wer ihn holen darf.']
 };

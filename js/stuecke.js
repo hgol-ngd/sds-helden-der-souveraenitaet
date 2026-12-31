@@ -1,4 +1,4 @@
-// Die 28 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
+// Die 29 Stücke, eigens für dieses Spiel geschrieben. Jedes hat einen eigenen Musikstil, mehrere Teile und wechselnde Besetzungen.
 // teile: ch Akkorde je Takt, m Melodie, n zweite Stimme (Notenschrift siehe js/musik.js). satz: l Melodie-Klang (~ zweite Stimme darunter, + Oktave höher, _ tiefer, & zusammen),
 // n Klang der zweiten Stimme, b Bass, c Begleitung [Klang, Muster, Stärke], d Schlagwerk, f Wirbel am Teilende, cr Becken am Teilanfang. form: Teil.Satz, Teil.Satz ...
 // takt: Sechzehntel je Takt (16 = 4/4, 12 = 3/4 oder 6/8, 14 = 7/8, 20 = 5/4). sw, sw16: Swing. dreh: Halbtöne, um die jeder zweite Durchlauf versetzt ist.
@@ -366,6 +366,20 @@ Snd.songs = {
       weit: { l: 'floete', b: ['kbass', '1-------5-----a.'], c: [['nylon', '0.2.4.3.5.3.4.2.', .42], ['streicher', 'x---------------', .22]], d: 'g:x.....x.x.....x. m:x.x.x.x.x.x.x.x.', f: 'conga' },
       alle: { l: 'surf&klarinette', b: ['ebass', '1.1.5.5.8.8.5.a.'], c: [['orgel', '..x...x...x..xx.', .22], ['stahl', '..x...x...x...x.', .38]], d: 'k:x..x..x.x..x.... s:....x..x....x..o t:x.x.x.x.x.x.x.x.', f: 'tom', cr: 1 } },
     form: 'I.ein A.schleich A.surf B.surf C.weit A.schleich B.alle C.weit A.alle B.schleich' },
+  // Disco am Flipperautomaten: Oktavbass, Streicher und Bläserstöße
+  flipper: { bpm: 122, k: -1, dreh: 3, laut: 0.78,
+    teile: {
+      I: { ch: 'Dm7|Dm7|G7|A7' },
+      A: { ch: 'Dm7|G7|Cmaj7|Fmaj7|Bbmaj7|Gm7|A7|A7', m: 'd2 za f2 ed|=B2 d2 g2 z2|e2 zg e2 dc|A2 c2 f2 z2|d2 zf d2 cB|G2 B2 d2 f2|e2 ^c2 A2 ^c2|e4 z4' },
+      B: { ch: 'Bb|C|Am7|Dm7|Bb|C|A7|Dm7', m: 'f3 d f2 a2|g3 e c4|e2 ec A2 c2|d6 z2|f3 d f2 b2|a2 g2 e2 g2|a2 g2 e2 ^c2|d4 z4', n: 'd4 B4|e4 c4|c4 A4|A6 z2|d4 f4|e4 c4|^c4 A4|A4 z4' },
+      C: { ch: 'Gm7|Gm7|Dm7|Dm7|Em7b5|A7|Dm7|A7', m: 'z2 d2 f2 g2|b4 g4|a2 f2 d4|z8|z2 e2 g2 b2|a4 ^c4|d4 f4|e4 z4' } },
+    satz: {
+      ein: { b: ['slap', '1.8.1.8.1.8.1.8.'], c: [['clav', '..x..x.x..x..x..', .34]], d: 'k:x...x...x...x... o:..x...x...x...x.' },
+      streicher: { l: 'streicher+&geige', b: ['slap', '1.8.1.8.1.8.5.a.'], c: [['clav', '..x..x.x..x..x..', .32], ['blech', '..............x.|x..x............', .24]], d: 'k:x...x...x...x... c:....x.......x... o:..x...x...x...x.', f: 'tom', cr: 1 },
+      blech: { l: 'trompete', n: 'posaune', b: ['slap', '1.8.1.8.1.8.5.a.'], c: [['epiano', 'x..x..x...x.....', .34], ['streicher', 'x---------------', .2]], d: 'k:x...x...x...x... s:....x.......x..o o:..x...x...x...x. t:x.xxx.xxx.xxx.xx', f: 'snare', cr: 1 },
+      vibes: { l: 'vibes', b: ['ebass', '1.....1.5...8.a.'], c: [['epiano', 'x-----..x-----..', .36], ['clav', '....x..x....x..x', .24]], d: 'k:x.......x....... c:....x.......x... h:x.x.x.x.x.x.x.x. g:..x..x....x..x..', f: 'conga' },
+      floete: { l: 'floete', b: ['slap', '1.8.1.8.1.8.1.8.'], c: [['clav', '..x..x.x..x..x..', .32], ['streicher', 'x---------------', .2]], d: 'k:x...x...x...x... o:..x...x...x...x. g:x..x..x...x.x...', f: 'conga' } },
+    form: 'I.ein A.streicher B.blech C.vibes A.floete B.streicher I.ein C.floete A.vibes B.blech' },
 
   // Funk für den Tresorknacker
   tresor: { bpm: 104, k: -2, sw16: .12, dreh: -2, laut: 1.03,
