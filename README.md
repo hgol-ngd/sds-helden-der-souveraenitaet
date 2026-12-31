@@ -27,6 +27,7 @@ Für den Messestand die Adresse mit `#battle` öffnen: https://hgol-ngd.github.i
 | Flipper links | Pfeil links, A oder F | linke Bildhälfte |
 | Flipper rechts | Pfeil rechts, D oder J | rechte Bildhälfte |
 | Kugel abschießen | Leertaste halten und loslassen | irgendwo halten und loslassen |
+| Hinweis groß lesen, das Spiel hält an | Hinweis anklicken | Hinweis mit Lupe antippen |
 | Pause | Esc oder P | Pause |
 | Ton an oder aus | M | Knopf im Menü |
 

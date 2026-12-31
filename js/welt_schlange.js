@@ -1,7 +1,7 @@
 // Campingplatz-Schlange: Dave zieht mit dem Wohnwagen los und zäunt Fläche ein. Wer einen Bogen vom Zaun bis zurück zum Zaun fährt, sichert alles,
 // was die unsouveräne Schlange nicht mehr erreicht. Beißt sie in die offene Schnur, kostet das ein Herz. Drei Plätze sind das Ziel. Alles Eigene liegt in G.w.sl.
 (() => { // eigener Bereich, damit sich keine Namen mit den übrigen Dateien beißen
-const NU = 44, NV = 24, INNEN = (NU - 2) * (NV - 2), FN = '"Lilita One",Impact,sans-serif', S = Math.sin; // Feld: NU lang, NV kurz. Im Hochformat wird es nur anders herum gezeichnet
+let NU = 44, NV = 24; const INNEN = () => (NU - 2) * (NV - 2), FN = '"Lilita One",Impact,sans-serif', S = Math.sin; // Feld: NU lang, NV kurz, zusammen immer rund 1056 Felder. Im Hochformat wird es anders herum gezeichnet. Bei Touch passt sich die Form je Platz dem Bildschirm an
 const RD = [ // len: Länge der Schlange, ruhig/jagd: Felder je Sekunde, merkt: Sekunden bis sie loslegt, dauer: Jagdzeit, pause: Verschnaufen
   { n: 'Zeltwiese', ziel: 55, len: 7, ruhig: 4.2, jagd: 5, merkt: 1.8, dauer: 4, pause: 2.6, frech: 0, vk: ['deal'], dinge: ['safe', 'router', 'akte'] },
   { n: 'Seeplatz', ziel: 60, len: 9, ruhig: 4.6, jagd: 5.6, merkt: 1.5, dauer: 5, pause: 2.1, frech: .35, vk: ['gratis', 'billig'], dinge: ['plan', 'stamm', 'tablet'] },
@@ -28,7 +28,7 @@ neueWelt({
   id: 'schlange', kind: 'Fläche einzäunen', name: 'Campingplatz-Schlange', song: 'schlange', theme: 'schlange', par: 240,
   intro: 'Zäun mit dem Wohnwagen den Campingplatz ein! Die unsouveräne Schlange will dich und deine Daten fressen.',
   won: 'Alle drei Plätze gehören dir! Wer seinen Bereich Stück für Stück absteckt, lässt der Abhängigkeit keinen Raum.',
-  quest: w => w.sl ? `Platz ${Math.min(3, w.sl.rd + 1)} von 3` : '',
+  quest: w => { const T = w.sl; if (!T || T.hoch) return ''; const n = Math.min(2, T.rd); return T.knapp ? `Platz ${n + 1}: ${T.ende ? 100 : T.pct} von ${RD[n].ziel} %` : `Platz ${n + 1} von 3`; }, // im Hochformat steht alles im Balken
   make: () => { const b = new Build({}); for (const q of 'SDS') b.letter(50000, 0, q); for (const q of TIPP) b.cage(50000, 0, q); for (let i = 1; i < 4; i++) b.check(50000 + i); b.flat(400).gap(60000); return b.done(100); },
   mod: {
     noGround: 1, noGoo: 1, noFront: 1, frei: 1, unten: 1, zaun: 1, start: { x: 0, y: 500 }, label: G => [G.w.sl?.hupe > 0 ? 'Lädt' : 'Hupe', ''],
@@ -41,19 +41,25 @@ neueWelt({
 });
 
 // ---------- Platz vorbereiten ----------
-function lage(G) { // so groß wie möglich, oben Platz für die Anzeige, unten für den Balken und im Hochformat für die Handyknöpfe
-  const { VW, VH } = G, T = G.w.sl, hoch = VH > VW, z = VH / innerHeight, o = hoch ? Math.max(150, 128 * z) : Math.max(74, 54 * z), c = hoch ? Math.min((VW - 36) / NV, (VH - o - 56 - (G.touch ? 285 : 20)) / NU) : Math.min((VW - 36) / NU, (VH - o - 50) / NV);
-  if (T.c !== c || T.hoch !== hoch) T.neu = 1; T.c = c; T.hoch = hoch; T.b = (hoch ? NV : NU) * c; T.h = (hoch ? NU : NV) * c; T.x = (VW - T.b) / 2; T.y = o;
+function raum(G) { // freie Fläche: oben Platz für die Anzeige, unten für den Balken und im Hochformat für die Handyknöpfe. knapp: Handy quer, da steht der Stand oben statt im Balken
+  const { VW, VH } = G, hoch = VH > VW, z = VH / innerHeight, knapp = !hoch && G.touch && innerHeight <= 480, o = hoch ? Math.max(100, 106 * z) : knapp ? 54 * z : Math.max(74, 54 * z); return { hoch, knapp, o, b: VW - (hoch ? 24 : 36), h: VH - o - (hoch ? 60 + (G.touch ? 158 * z : 20) : knapp ? 14 : 50) };
+}
+function form(G) { // Feldform für den nächsten Platz
+  const R = raum(G); if (!G.touch && !R.hoch) { NU = 44; NV = 24; return; } NV = Math.round(Math.sqrt(1056 / G.clamp(R.hoch ? R.h / R.b : R.b / R.h, 1, 2.2))); NU = Math.round(1056 / NV);
+}
+function lage(G) { // so groß wie möglich
+  const { VW } = G, T = G.w.sl, { hoch, knapp, o, b, h } = raum(G), c = hoch ? Math.min(b / NV, h / NU) : Math.min(b / NU, h / NV); if (T.knapp !== knapp || T.hoch !== hoch) { T.knapp = knapp; T.hoch = hoch; G.hudQ(); }
+  if (T.c !== c || T.lh !== hoch) T.neu = 1; T.lh = hoch; T.c = c; T.hoch = hoch; T.b = (hoch ? NV : NU) * c; T.h = (hoch ? NU : NV) * c; T.x = (VW - T.b) / 2; T.y = o;
 }
 const ort = (T, u, v) => T.hoch ? [T.x + (v + .5) * T.c, T.y + (u + .5) * T.c] : [T.x + (u + .5) * T.c, T.y + (v + .5) * T.c]; // Feld (auch Bruchteile) zu Bildpunkt
 function neuerPlatz(G, n) {
-  const T = G.w.sl, { w } = G, R = RD[n]; lage(G); Object.assign(T, { rd: n, pct: 0, ende: 0, g: new Uint8Array(NU * NV), spur: [], frisch: [], ft: 9, hupe: 0, welle: 9, neu: 1, jagdT: 0, tap: null, raus: 0, sagt: 3 });
+  const T = G.w.sl, { w } = G, R = RD[n]; form(G); lage(G); const M = NU >> 1; Object.assign(T, { rd: n, pct: 0, ende: 0, g: new Uint8Array(NU * NV), spur: [], frisch: [], ft: 9, hupe: 0, welle: 9, neu: 1, jagdT: 0, tap: null, raus: 0, sagt: 3 });
   for (let u = 0; u < NU; u++) T.g[id(u, 0)] = T.g[id(u, NV - 1)] = 1; for (let v = 0; v < NV; v++) T.g[id(0, v)] = T.g[id(NU - 1, v)] = 1;
-  stell(T, [22, NV - 1], Array.from({ length: R.len }, (_, i) => [27 - i, 7]));
-  const belegt = [], platz = (ab, rand = 3) => { for (let i = 0; i < 400; i++) { const u = rand + Math.random() * (NU - 2 * rand) | 0, v = rand + Math.random() * (NV - 2 * rand) | 0, a = i > 250 ? 2 : ab; if (Math.abs(v - 7) < 2 && u > 14 && u < 32) continue; if (belegt.every(q => Math.hypot(q[0] - u, q[1] - v) >= a)) { belegt.push([u, v]); return { u, v, t: Math.random() * 6 }; } } return { u: 5, v: 5, t: 0 }; };
+  stell(T, [M, NV - 1], Array.from({ length: R.len }, (_, i) => [M + 5 - i, 7]));
+  const belegt = [], platz = (ab, rand = 3) => { for (let i = 0; i < 400; i++) { const u = rand + Math.random() * (NU - 2 * rand) | 0, v = rand + Math.random() * (NV - 2 * rand) | 0, a = i > 250 ? 2 : ab; if (Math.abs(v - 7) < 2 && u > M - 8 && u < M + 10) continue; if (belegt.every(q => Math.hypot(q[0] - u, q[1] - v) >= a)) { belegt.push([u, v]); return { u, v, t: Math.random() * 6 }; } } return { u: 5, v: 5, t: 0 }; };
   T.dinge = R.dinge.map(k => ({ k, ...platz(8, 4) })); if (w.cages[n].open === undefined) T.dinge.push({ k: 'pingu', ...platz(7, 4) }); if (!w.letters[n].got) T.dinge.push({ k: 'sds', ...platz(6, 4) }); for (let i = 0; i < 16; i++) T.dinge.push({ k: 'bit', b: i % 2, ...platz(3, 2) });
-  T.vk = R.vk.map((k, i) => { const a = Math.random() * 6.28; return { k, u: 10 + i * 24, v: 14, du: Math.cos(a), dv: S(a), t: i * 2, weg: 0 }; });
-  const [x, y] = ort(T, 22, NV - 1); G.P.x = x; G.P.y = y; G.P.dir = 1; G.hudQ();
+  T.vk = R.vk.map((k, i) => { const a = Math.random() * 6.28; return { k, u: Math.round(NU * (.23 + i * .55)), v: Math.round(NV * .58), du: Math.cos(a), dv: S(a), t: i * 2, weg: 0 }; });
+  const [x, y] = ort(T, M, NV - 1); G.P.x = x; G.P.y = y; G.P.dir = 1; G.hudQ();
 }
 
 function stell(T, d, leib) { // Dave auf den Zaun, Schlange ins freie Feld
@@ -97,9 +103,9 @@ function zaun(G) { // Bogen geschlossen: alles sichern, was die Schlange nicht e
   const T = G.w.sl, { g, s } = T, neu = []; for (const q of T.spur) { g[id(...q)] = 1; neu.push(id(...q)); } T.spur = []; const da = new Uint8Array(g.length), st = []; for (const q of s.leib) { const i = id(...q); if (g[i] === 0 && !da[i]) { da[i] = 1; st.push(i); } }
   while (st.length) { const [u, v] = uv(st.pop()); for (const [a, b] of VIER) { const j = id(u + a, v + b); if (g[j] === 0 && !da[j]) { da[j] = 1; st.push(j); } } }
   for (let i = 0; i < g.length; i++) if (g[i] === 0 && !da[i]) { g[i] = 1; neu.push(i); }
-  const p = neu.length / INNEN * 100; auf(G, neu); ernte(G); const voll = quote(T) >= RD[T.rd].ziel; G.plus(G.P.x, G.P.y - 90, Math.max(5, Math.round(p * (p > 12 ? 8 : 5)))); if (!voll && p > 12) { G.word(T.x + T.b / 2, T.y + T.h * .42, p > 25 ? 'RIESENFLÄCHE!' : 'GROSSE FLÄCHE!', '#8be04e'); G.quake(5); } G.fx(p > 6 ? 'check' : 'coin'); if (voll) geschafft(G); G.hud();
+  const p = neu.length / INNEN() * 100; auf(G, neu); ernte(G); const voll = quote(T) >= RD[T.rd].ziel; G.plus(G.P.x, G.P.y - 90, Math.max(5, Math.round(p * (p > 12 ? 8 : 5)))); if (!voll && p > 12) { G.word(T.x + T.b / 2, T.y + T.h * .42, p > 25 ? 'RIESENFLÄCHE!' : 'GROSSE FLÄCHE!', '#8be04e'); G.quake(5); } G.fx(p > 6 ? 'check' : 'coin'); if (voll) geschafft(G); G.hud();
 }
-const quote = T => { let n = 0; for (let v = 1; v < NV - 1; v++) for (let u = 1; u < NU - 1; u++) if (T.g[id(u, v)] === 1) n++; return T.pct = Math.min(100, Math.floor(n / INNEN * 100)); };
+const quote = T => { let n = 0; for (let v = 1; v < NV - 1; v++) for (let u = 1; u < NU - 1; u++) if (T.g[id(u, v)] === 1) n++; return T.pct = Math.min(100, Math.floor(n / INNEN() * 100)); };
 function auf(G, neu) { const T = G.w.sl, D = T.d; T.frisch = neu.map(i => { const [u, v] = uv(i); return [u, v, Math.hypot(u - D.u, v - D.v) * .018]; }); T.ft = 0; T.neu = 1; }
 function ernte(G, rest) { // eingezäunte Sachen einsammeln. rest: Der Platz ist fertig, übrige Datenbits zählen noch
   const T = G.w.sl, { st, w, P } = G; let wort = 0; for (const d of T.dinge) {
@@ -153,7 +159,7 @@ function after(G, dt) { const T = G.w.sl; if (!T.g) return; T.ft += dt; T.welle 
 // ---------- Bilder ----------
 const AUS = { quer: [[0, 0], [790, 60], [420, 700]], hoch: [[0, 20], [730, 0], [1470, 30]] }; // Ausschnitte aus dem gemalten Campingplatz
 function male(G) { // zwei Vorratsbilder: wilder Platz und gesicherter Platz mit Zaun. Nur neu, wenn sich etwas geändert hat
-  const T = G.w.sl; if (!T.neu && T.da === PLATZ.naturalWidth) return; T.neu = 0; T.da = PLATZ.naturalWidth; const px = T.px = Math.max(8, Math.round(T.c * 1.6)), bw = (T.hoch ? NV : NU) * px, bh = (T.hoch ? NU : NV) * px, [ax, ay] = AUS[T.hoch ? 'hoch' : 'quer'][T.rd], aw = T.hoch ? 818 : 1500, ah = T.hoch ? 1500 : 818;
+  const T = G.w.sl; if (!T.neu && T.da === PLATZ.naturalWidth) return; T.neu = 0; T.da = PLATZ.naturalWidth; const px = T.px = Math.max(8, Math.round(T.c * 1.6)), bw = (T.hoch ? NV : NU) * px, bh = (T.hoch ? NU : NV) * px, [ax, ay] = AUS[T.hoch ? 'hoch' : 'quer'][T.rd], vb = bw / bh, aw = Math.min(T.hoch ? 818 : 1500, (T.hoch ? 1500 : 818) * vb), ah = aw / vb; // Ausschnitt in der Form des Feldes
   const blatt = n => { const q = T[n] ||= document.createElement('canvas'); if (q.width !== bw || q.height !== bh) { q.width = bw; q.height = bh; } const c = q.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, bw, bh); return c; }, grund = c => { c.fillStyle = '#7ab030'; c.fillRect(0, 0, bw, bh); if (T.da) c.drawImage(PLATZ, ax, ay, aw, ah, 0, 0, bw, bh); };
   const schl = [T.rd, bw, bh, T.da].join(); if (T.fs !== schl) { T.fs = schl; const c = blatt('wild'), R = rng(40 + T.rd); grund(c); c.fillStyle = 'rgba(43,20,84,.8)'; c.fillRect(0, 0, bw, bh); // fremdes Land: Nebel und Schlösser
     for (let i = 0; i < 26; i++) { const x = R() * bw, y = R() * bh, r = px * (3 + R() * 4), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(176,120,255,.17)'); g.addColorStop(1, 'rgba(176,120,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } c.globalAlpha = .16; for (let j = 0; j < (T.hoch ? 9 : 5); j++) for (let i = 0; i < (T.hoch ? 5 : 9); i++) padlock(c, (i + .5 + (j % 2) * .5) * px * 5, (j + .5) * px * 5, px / 26, '#d9b8ff', '#d9b8ff'); c.globalAlpha = 1; }
@@ -200,8 +206,8 @@ function figur(G) {
   if (P.dead) { G.figur(P.x, P.y, gr, { st: 'hurt', t, dir: P.dir }); return; } if (!vor) wagen(); G.figur(P.x, P.y, gr, { st: P.won || T.ende ? 'dance' : P.hurtT ? 'hurt' : T.d.lauf ? 'run' : 'idle', t, dir: P.dir, ph: P.ph }); if (vor) wagen();
 }
 function hud(G) { // Balken unter dem Platz: gesicherte Fläche mit Zielmarke, daneben die Hupe
-  const { c, VW } = G, T = G.w.sl, R = RD[T.rd], hu = 150, B = Math.min(T.b, 900), x = (VW - B) / 2, y = T.y + T.h + 15, b = B - hu - 12, p = T.ende ? 100 : T.pct; T.za = T.za === undefined || T.za > p ? p : T.za + (p - T.za) * .08; const kasten = (X, w, col) => { c.beginPath(); c.roundRect(X, y, w, 27, 9); inkPath(c, col, 3); };
-  kasten(x, b, '#3a1d66'); if (T.za > .5) { c.save(); c.beginPath(); c.roundRect(x + 2, y + 2, b - 4, 23, 7); c.clip(); c.fillStyle = '#6fc23a'; c.fillRect(x, y, b * T.za / 100, 27); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x, y + 3, b * T.za / 100, 6); c.restore(); } const z = x + b * R.ziel / 100; c.fillStyle = '#ffcb2e'; c.fillRect(z - 2.5, y - 4, 5, 35); c.beginPath(); c.moveTo(z, y - 7); c.lineTo(z + 17, y - 1); c.lineTo(z, y + 6); c.closePath(); inkPath(c, '#ffcb2e', 2); txt(c, T.ende ? `${R.n}: gesichert!` : `${R.n}: ${p} % von ${R.ziel} % gesichert`, x + 14, y + 20, 18, '#fff', INK, 'left');
-  const f = 1 - Math.max(0, T.hupe) / 7; kasten(x + b + 12, hu, '#3a1d66'); c.save(); c.beginPath(); c.roundRect(x + b + 14, y + 2, hu - 4, 23, 7); c.clip(); c.fillStyle = f >= 1 ? '#ff8a1f' : '#8a6aa8'; c.fillRect(x + b + 12, y, hu * f, 27); c.restore(); txt(c, f >= 1 ? (G.touch ? 'Hupe bereit' : 'X: Hupe') : 'Hupe lädt', x + b + 12 + hu / 2, y + 20, 18);
+  const { c, VW } = G, T = G.w.sl; if (T.knapp) return; const R = RD[T.rd], hu = 150, bh = T.hoch ? 34 : 27, fs = T.hoch ? 22 : 18, ty = T.hoch ? 25 : 20, B = Math.min(T.b, 900), x = (VW - B) / 2, y = T.y + T.h + 15, b = B - hu - 12, p = T.ende ? 100 : T.pct; T.za = T.za === undefined || T.za > p ? p : T.za + (p - T.za) * .08; const kasten = (X, w, col) => { c.beginPath(); c.roundRect(X, y, w, bh, 9); inkPath(c, col, 3); };
+  kasten(x, b, '#3a1d66'); if (T.za > .5) { c.save(); c.beginPath(); c.roundRect(x + 2, y + 2, b - 4, bh - 4, 7); c.clip(); c.fillStyle = '#6fc23a'; c.fillRect(x, y, b * T.za / 100, bh); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x, y + 3, b * T.za / 100, 6); c.restore(); } const z = x + b * R.ziel / 100; c.fillStyle = '#ffcb2e'; c.fillRect(z - 2.5, y - 4, 5, bh + 8); c.beginPath(); c.moveTo(z, y - 7); c.lineTo(z + 17, y - 1); c.lineTo(z, y + 6); c.closePath(); inkPath(c, '#ffcb2e', 2); txt(c, T.ende ? `${R.n}: gesichert!` : T.hoch ? `Platz ${T.rd + 1} von 3: ${p} % von ${R.ziel} %` : `${R.n}: ${p} % von ${R.ziel} % gesichert`, x + 14, y + ty, fs, '#fff', INK, 'left');
+  const f = 1 - Math.max(0, T.hupe) / 7; kasten(x + b + 12, hu, '#3a1d66'); c.save(); c.beginPath(); c.roundRect(x + b + 14, y + 2, hu - 4, bh - 4, 7); c.clip(); c.fillStyle = f >= 1 ? '#ff8a1f' : '#8a6aa8'; c.fillRect(x + b + 12, y, hu * f, bh); c.restore(); txt(c, f >= 1 ? (G.touch ? 'Hupe bereit' : 'X: Hupe') : 'Hupe lädt', x + b + 12 + hu / 2, y + ty, fs);
 }
 })();

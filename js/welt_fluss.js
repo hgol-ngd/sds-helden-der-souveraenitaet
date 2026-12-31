@@ -382,7 +382,7 @@
     const h = px * 1.5 + z.length * px * 1.28 + 14, platz = VH * .53 - 262 - h * s, unter = hk && an.classList.contains('on') ? an.getBoundingClientRect().bottom * VW / innerWidth + 12 : 0, y = hk ? Math.max(238, platz, unter) : 112;
     if (unter > platz + 24) { f.stau ||= f.t; if (f.t - f.stau < 1.2) return; an.classList.remove('on'); } // Hochformat: die Frage ist wichtiger als ein alter Tipp, beides zusammen würde das Boot verdecken
     c.translate(VW / 2, y); c.scale(s, s); c.beginPath(); c.roundRect(-b / 2, 0, b, h, 14); inkPath(c, '#002d60', 4); c.textAlign = 'center'; c.fillStyle = '#ffcb2e'; F(c, px); c.fillText(titel, 0, px * 1.25);
-    z.forEach(([d, q], k) => { const v = px * 1.5 + (k + .82) * px * 1.28; F(c, px * .84); c.fillStyle = '#fff'; const br = c.measureText(q).width; c.fillText(q, d ? 14 : 0, v); if (d) { const x = -br / 2 - 4, m = v - px * .3; c.fillStyle = d < 0 ? '#7fd0ff' : '#ffb05a'; c.beginPath(); c.moveTo(x - 9, m - d * 7); c.lineTo(x + 9, m - d * 7); c.lineTo(x, m + d * 9); c.fill(); } });
+    z.forEach(([d, q], k) => { const v = px * 1.5 + (k + .82) * px * 1.28; F(c, px * .84); c.fillStyle = '#fff'; const br = c.measureText(q).width; c.fillText(q, d ? 14 : 0, v); if (d) { const x = -br / 2 - 4, m = v - px * .3; c.fillStyle = d < 0 ? '#7fd0ff' : '#ffb05a'; c.beginPath(); c.moveTo(x - 9, m - d * 7); c.lineTo(x + 9, m - d * 7); c.lineTo(x, m + d * 9); c.fill(); } }); lesbar(c, -b / 2, 0, b, h, titel, z.map(q => q[1]).join('\n'));
   }
   const g_damm = f => !f.damm.auf && f.damm.da && f.x > f.damm.x - 640 && zahl_(f) < NOTIG;
 }

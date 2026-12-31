@@ -67,7 +67,7 @@ neueWelt({
 // ---------- Regeln ----------
 function lage(G) { // Kasten so groß wie möglich, Platz für Anzeige und Handyknöpfe
   const { VW, VH } = G, T = G.w.bu, hoch = VH > VW; T.hoch = hoch;
-  if (hoch) { T.c = Math.min((VW - 64) / SP, (VH - 400 - 62 - (G.touch ? 235 : 30)) / ZE); T.y = 400; } else { T.c = (VH - 84 - 58) / ZE; T.y = 84; } T.x = (VW - SP * T.c) / 2;
+  if (hoch) { T.ky = Math.max(186, 100 * VH / innerHeight); T.y = T.ky + 166; T.c = Math.min((VW - 64) / SP, (VH - T.y - 62 - (G.touch ? 235 : 30)) / ZE); } else { T.c = (VH - 84 - 58) / ZE; T.y = 84; } T.x = (VW - SP * T.c) / 2;
 }
 const tempo = (G, T) => [.78, .66, .56, .47][Math.min(3, T.mon / 3 | 0)] * (G.P.max > 3 ? 1.35 : 1);
 const platz = (T, x, y) => [T.x + (x + .5) * T.c, T.y + (y + .5) * T.c];
@@ -199,7 +199,7 @@ function umbruch(c, s, b) { const o = ['']; for (const w of s.split(' ')) { cons
 function hud(G) {
   const { c, VW, VH, P } = G, T = G.w.bu, s = T.cur || T.next[0], S = STEINE[s.k], hoch = T.hoch;
   const vorschau = (x, y, b, h) => { kiste(c, x, y, b, h, 14, 'rgba(0,45,96,.93)', 4); txt(c, 'Als Nächstes', x + b / 2, y + 25, 19, '#9fdcff', null); T.next.forEach((q, i) => { const [w0, h0] = masse(q.z), C = Math.min(i ? 24 : 32, (b / 2 - 18) / w0, (h - 44) / h0); malStein(G, q, x + b * (i ? .77 : .29) - w0 * C / 2, y + 34 + (h - 42) / 2 - h0 * C / 2, C, i ? .75 : 1); }); };
-  const karte = (x, y, b, h) => { kiste(c, x, y, b, h, 14, '#fff', 4); c.save(); c.beginPath(); c.roundRect(x + 2, y + 2, b - 4, h - 4, 12); c.clip(); c.fillStyle = S.col; c.fillRect(x, y, 14, h); c.restore(); c.drawImage(kachel(s.k, 0), x + 24, y + 12, 46, 46); let px = 25; c.font = px + 'px ' + FN; while (c.measureText(S.n).width > b - 90 && px > 14) c.font = --px + 'px ' + FN; txt(c, S.n, x + 80, y + 43, px, INK, null, 'left'); c.font = '700 19px Nunito,sans-serif'; c.fillStyle = '#3b2c47'; umbruch(c, S.t, b - 42).slice(0, 3).forEach((z, i) => c.fillText(z, x + 26, y + 84 + i * 23)); };
-  if (hoch) { karte(24, 212, VW - 48 - 236, 134); vorschau(VW - 24 - 222, 212, 222, 134); } else { const x = T.x + SP * T.c + 44, b = Math.min(330, VW - x - 14); vorschau(x, 76, b, 142); karte(x, 234, b, b < 230 ? 158 : 138); }
+  const karte = (x, y, b, h) => { kiste(c, x, y, b, h, 14, '#fff', 4); c.save(); c.beginPath(); c.roundRect(x + 2, y + 2, b - 4, h - 4, 12); c.clip(); c.fillStyle = S.col; c.fillRect(x, y, 14, h); c.restore(); c.drawImage(kachel(s.k, 0), x + 24, y + 12, 46, 46); let px = 25; c.font = px + 'px ' + FN; while (c.measureText(S.n).width > b - 90 && px > 14) c.font = --px + 'px ' + FN; txt(c, S.n, x + 80, y + 43, px, INK, null, 'left'); c.font = '700 19px Nunito,sans-serif'; c.fillStyle = '#3b2c47'; umbruch(c, S.t, b - 42).slice(0, hoch ? 2 : 3).forEach((z, i) => c.fillText(z, x + 26, y + (hoch ? 77 : 84) + i * (hoch ? 21 : 23))); lesbar(c, x, y, b, h, S.n, S.t); };
+  if (hoch) { karte(24, T.ky, VW - 48 - 236, 112); vorschau(VW - 24 - 222, T.ky, 222, 112); } else { const x = T.x + SP * T.c + 44, b = Math.min(330, VW - x - 14); vorschau(x, 76, b, 142); karte(x, 234, b, b < 230 ? 158 : 138); }
 }
 }

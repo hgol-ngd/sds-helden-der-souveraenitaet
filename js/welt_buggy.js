@@ -351,7 +351,7 @@ function hud(G) {
   // Frage zum nächsten Tor
   const o = T.frage; if (o && !P.dead && (hoch || o.z - T.z > 62 * LEN)) {
     const W = Math.min(VW - 24, 700), xx = m - W / 2, yy = hoch ? y0 + 148 : y0 + 142, li = T.x < 0, px = hoch ? 25 : 27; kiste(c, xx, yy, W, 104, 16, '#fff', 4.5); c.font = '24px ' + FN; txt(c, o.w.q, m, yy + 31, Math.min(24, 24 * (W - 30) / c.measureText(o.w.q).width), INK, null);
-    [[o.w.l, 0, '#0a63b0', li], [o.w.r, 1, '#8a3fc0', !li]].forEach(([q, i, k, an]) => { const b = W / 2 - 16, x = xx + 11 + i * (b + 10); c.beginPath(); c.roundRect(x, yy + 44, b, 48, 11); c.fillStyle = k; c.globalAlpha = an ? 1 : .55; c.fill(); c.globalAlpha = 1; if (an) { c.strokeStyle = '#ffcb2e'; c.lineWidth = 5; c.stroke(); } const s2 = i ? q + ' ▶' : '◀ ' + q; c.font = px + 'px ' + FN; txt(c, s2, x + b / 2, yy + 77, Math.min(px, px * (b - 20) / c.measureText(s2).width), '#fff', null); });
+    [[o.w.l, 0, '#0a63b0', li], [o.w.r, 1, '#8a3fc0', !li]].forEach(([q, i, k, an]) => { const b = W / 2 - 16, x = xx + 11 + i * (b + 10); c.beginPath(); c.roundRect(x, yy + 44, b, 48, 11); c.fillStyle = k; c.globalAlpha = an ? 1 : .55; c.fill(); c.globalAlpha = 1; if (an) { c.strokeStyle = '#ffcb2e'; c.lineWidth = 5; c.stroke(); } const s2 = i ? q + ' ▶' : '◀ ' + q; c.font = px + 'px ' + FN; txt(c, s2, x + b / 2, yy + 77, Math.min(px, px * (b - 20) / c.measureText(s2).width), '#fff', null); }); lesbar(c, xx, yy, W, 104, o.w.q, `Links: ${o.w.l}\nRechts: ${o.w.r}`);
   }
   if (T.schild > 0) { const a = Math.min(1, T.schild * 2, (2.6 - T.schild) * 4); c.globalAlpha = a; const y = VH * (hoch ? .3 : .36); txt(c, 'ETAPPE ' + (T.e + 1), m, y, 34, '#ffcb2e'); txt(c, ETAPPEN[T.e].n, m, y + 56, hoch ? 54 : 64, '#fff'); c.globalAlpha = 1; }
 }

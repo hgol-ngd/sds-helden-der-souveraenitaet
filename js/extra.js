@@ -108,7 +108,7 @@ function drawDatei(c, f, t, nah) {
   if (nah) { c.fillStyle = 'rgba(255,240,150,.55)'; c.beginPath(); c.arc(0, -36, 62 + S(t * 6) * 4, 0, 7); c.fill(); }
   c.translate(0, nah ? -4 - Math.abs(S(t * 5)) * 4 : 0); c.beginPath(); c.moveTo(-36, -66); c.lineTo(-10, -66); c.lineTo(-3, -57); c.lineTo(36, -57); c.lineTo(36, 0); c.lineTo(-36, 0); c.closePath(); inkPath(c, f.fest ? '#8fc78a' : f.col, 3.2); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-29, -44, 58, 30, 3); c.fill(); c.fillStyle = '#c9bfd2'; c.fillRect(-23, -37, 46, 4); c.fillRect(-23, -29, 38, 4); c.fillRect(-23, -21, 28, 4);
   if (f.fest) { c.strokeStyle = INK; c.lineWidth = 9; c.lineCap = 'round'; const h = () => { c.beginPath(); c.moveTo(2, -26); c.lineTo(14, -14); c.lineTo(36, -44); c.stroke(); }; h(); c.strokeStyle = '#fff'; c.lineWidth = 5; h(); }
-  schrift(c, f.n, 0, -74, 17, '#fff', 5); c.restore();
+  schrift(c, f.n, 0, -74, LESBAR.touch ? 21 : 17, '#fff', 5); c.restore();
 }
 function drawFrage(c, q, t, z, px = q.x) { // Entscheidungsstation: Private Cloud oder SaaS
   for (const [i, x, n, col, dk] of [[0, q.x - 170, 'PRIVATE CLOUD', '#0076c0', '#00508a'], [1, q.x + 170, 'SAAS', '#d24600', '#943000']]) {
@@ -116,7 +116,7 @@ function drawFrage(c, q, t, z, px = q.x) { // Entscheidungsstation: Private Clou
     c.beginPath(); c.roundRect(-12, -46, 24, 50, 4); inkPath(c, '#fff', 3); c.translate(0, -74 + p); c.beginPath(); c.moveTo(-78, 26); c.bezierCurveTo(-112, 24, -106, -18, -72, -16); c.bezierCurveTo(-66, -50, -16, -58, 2, -34); c.bezierCurveTo(28, -56, 70, -42, 68, -14); c.bezierCurveTo(108, -18, 110, 26, 76, 26); c.closePath(); inkPath(c, no ? '#6a6478' : col, 4); c.fillStyle = dk; c.globalAlpha *= .35; c.fillRect(-74, 12, 148, 10); c.globalAlpha = q.s === 2 && !on ? .45 : 1; F(c, i ? 32 : 21); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(n, 0, i ? 8 : 4); c.restore();
   }
   const y = q.y - 172; c.save(); c.translate(px, y); c.scale(z, z); c.font = '800 21px Nunito,"Segoe UI",sans-serif'; const L = ['']; for (const s of q.q.split(' ')) { if (c.measureText(L.at(-1) + s).width > 390) L.push(s + ' '); else L[L.length - 1] += s + ' '; }
-  const h = L.length * 28 + 58; c.beginPath(); c.roundRect(-222, -h, 444, h, 18); inkPath(c, '#fff', 4); c.fillStyle = '#002d60'; c.beginPath(); c.roundRect(-218, -h + 4, 436, 36, [14, 14, 0, 0]); c.fill(); F(c, 21); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(q.s === 2 ? 'Gut begründet!' : q.t, 0, -h + 30); c.font = '800 21px Nunito,"Segoe UI",sans-serif'; c.fillStyle = INK; L.forEach((s, i) => c.fillText(s.trim(), 0, -h + 66 + i * 28)); c.restore();
+  const h = L.length * 28 + 58; c.beginPath(); c.roundRect(-222, -h, 444, h, 18); inkPath(c, '#fff', 4); c.fillStyle = '#002d60'; c.beginPath(); c.roundRect(-218, -h + 4, 436, 36, [14, 14, 0, 0]); c.fill(); F(c, 21); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(q.s === 2 ? 'Gut begründet!' : q.t, 0, -h + 30); c.font = '800 21px Nunito,"Segoe UI",sans-serif'; c.fillStyle = INK; L.forEach((s, i) => c.fillText(s.trim(), 0, -h + 66 + i * 28)); lesbar(c, -222, -h, 444, h, q.t, q.q + (q.s === 2 ? '' : '\nPrivate Cloud oder SaaS? Schlag auf die passende Wolke.')); c.restore();
 }
 function drawBlase(c, v, t) { // Luftquelle
   c.beginPath(); c.moveTo(v.x - 46, v.y + 4); c.quadraticCurveTo(v.x - 30, v.y - 30, v.x - 14, v.y - 26); c.lineTo(v.x + 14, v.y - 26); c.quadraticCurveTo(v.x + 30, v.y - 30, v.x + 46, v.y + 4); c.closePath(); inkPath(c, '#ff8a6a', 3);

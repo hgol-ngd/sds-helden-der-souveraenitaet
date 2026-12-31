@@ -61,9 +61,14 @@ neueWelt({
   }
 });
 function lage(G) { // Tisch so groß wie möglich, Platz für Anzeige und Handyknöpfe
-  const { VW, VH } = G, T = G.w.fp; T.hoch = VH > VW; const oben = T.hoch ? 366 : 14, unten = T.hoch ? (G.touch ? 168 : 24) : 14;
-  T.s = Math.min((VW - 36) / TB, (VH - oben - unten) / TH); T.x = (VW - TB * T.s) / 2; T.y = oben;
+  const { VW, VH } = G, T = G.w.fp, z = VH / innerHeight; T.hoch = VH > VW; T.leiste = Math.max(60, 58 * z); T.lh = Math.max(44, 36 * z); const oben = T.hoch ? T.leiste + T.lh + 12 : 8, unten = T.hoch ? (G.touch ? 74 * z : 20) : 8;
+  T.s = Math.min((VW - 16) / TB, (VH - oben - unten) / TH); T.y = oben;
+  if (!T.hoch && innerHeight <= 480 && !G.calm) { // Handy quer: Tisch größer als der Bildschirm, das Bild folgt der Kugel. Bei den Flippern ist der untere Teil immer ganz zu sehen
+    T.s *= 1.25; const sicht = (VH - oben - unten) / T.s, ziel = G.clamp((T.k?.y ?? TH) - sicht * .5, 0, TH - sicht), dt = G.t - (T.ct ?? -9); T.cy = dt > 1 || dt < 0 ? ziel : T.cy + (ziel - T.cy) * Math.min(1, dt * 9); T.ct = G.t; T.y = oben - T.cy * T.s;
+  }
+  T.x = (VW - TB * T.s) / 2;
 }
+const aufgabenText = T => ZIELE.map((Z, i) => `${T.n[i] >= Z.max ? '✓' : i + 1 + '.'} ${Z.n}: ${T.n[i] >= Z.max ? 'geschafft!' : `${Z.t} (${T.n[i]}\u00a0von\u00a0${Z.max})`}`).join('\n') + (T.fertig === 4 ? '\nDein Server ist offen: Schieß die Kugel in die Mitte!' : '\nSind alle vier geschafft, öffnet sich dein Server in der Mitte.');
 const ort = (T, x, y) => [T.x + x * T.s, T.y + y * T.s];
 function stell(G) { const T = G.w.fp, [x, y] = ort(T, MITTE, TH - 4); G.P.x = x; G.P.y = y; }
 function neueKugel(G) { const T = G.w.fp; T.k = { x: 525, y: 770, vx: 0, vy: 0, bahn: 1, rot: 0 }; T.zug = 0; T.frei = G.st.t < .5 ? 1 : 0; T.fw = [1, 1]; T.lang = 0; T.schweif = []; T.schutz = 0; }
@@ -220,8 +225,12 @@ function hud(G) {
     const bb = (b - 60) / Z.max; for (let j = 0; j < Z.max; j++) { c.beginPath(); c.roundRect(x + 48 + j * bb, y + 48, bb - 3, 7, 3); c.fillStyle = j < n ? Z.col : 'rgba(255,255,255,.2)'; c.fill(); }
   };
   const tafel = (x, y, b, h) => { kiste(c, x, y, b, h, 12, '#1d0f2e', 4); txt(c, 'SOUVERÄNITÄT', x + b / 2, y + 21, 15, '#ff8ab8', null); txt(c, de(T.p), x + b / 2, y + h - 11, Math.min(36, b / 5.4), '#ffcb2e', null); };
-  if (hoch) { const b = (VW - 48 - 12) / 2; tafel(24, 206, 176, 62); ZIELE.forEach((Z, i) => { if (T.fertig < 4) i < 1 ? zeile(Z, 0, 212, 206, VW - 236, 62) : zeile(Z, i, 24 + (i - 1) * ((VW - 48 + 10) / 3), 278, (VW - 48 - 20) / 3, 62); }); if (T.fertig === 4) finale(212, 206, VW - 236, 134); }
-  else { const x = T.x + TB * T.s + 14, b = Math.min(300, VW - x - 12); tafel(x, 76, b, 66); if (T.fertig === 4) finale(x, 152, b, 150); else ZIELE.forEach((Z, i) => zeile(Z, i, x, 152 + i * 70, b, 62)); }
+  if (hoch) { // eine schmale Leiste: Punkte und vier Aufgaben, antippen erklärt sie
+    const y = T.leiste, h = T.lh, m = y + h / 2, f = Math.min(26, h * .42), pb = 138, x0 = 14 + pb + 8, bb = VW - x0 - 14, b = bb / 4; kiste(c, 14, y, pb, h, 12, '#1d0f2e', 4); txt(c, de(T.p), 14 + pb / 2, m + f * .38, Math.min(f * 1.1, 26), '#ffcb2e', null);
+    if (T.fertig === 4) { kiste(c, x0, y, bb, h, 12, blink ? '#2c8a2a' : '#3fa83a', 4); txt(c, 'Server offen! Kugel in die Mitte!', x0 + bb / 2, m + f * .38, Math.min(f * 1.1, bb / 17), '#fff'); }
+    else ZIELE.forEach((Z, i) => { const n = T.n[i], ok = n >= Z.max, x = x0 + i * b, r = Math.min(19, h * .32); kiste(c, x, y, b - 6, h, 12, ok ? '#2c8a2a' : T.blitz[i] > 0 && blink ? '#24559c' : 'rgba(0,45,96,.94)', 3.4); lampe(c, x + r + 9, m, r, Z.col, ok || T.blitz[i] > 0, ok ? '✓' : Z.z); txt(c, `${n}/${Z.max}`, x + r * 2 + 9 + (b - r * 2 - 15) / 2, m + f * .38, f, '#fff', null); });
+    lesbar(c, x0, y, bb, h, 'Deine vier Aufgaben', aufgabenText(T));
+  } else { const x = T.x + TB * T.s + 14, eng = innerHeight <= 480 && VW - 194 - x < 240, b = Math.min(300, innerHeight <= 480 && !eng ? VW - 194 - x : VW - x - 12), y = eng ? 118 : 76; tafel(x, y, b, 66); if (T.fertig === 4) finale(x, y + 76, b, 150); else ZIELE.forEach((Z, i) => zeile(Z, i, x, y + 76 + i * 70, b, 62)); lesbar(c, x, y + 76, b, 272, 'Deine vier Aufgaben', aufgabenText(T)); }
   function finale(x, y, b, h) { kiste(c, x, y, b, h, 14, blink ? '#2c8a2a' : '#3fa83a', 4); const px = Math.min(28, b / 9.5); txt(c, 'Server offen!', x + b / 2, y + h * .42, px, '#fff'); txt(c, 'Kugel in die Mitte!', x + b / 2, y + h * .72, px * .8, '#fff3a8'); }
 }
 }
